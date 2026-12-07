@@ -56,12 +56,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .repas-barre { height: 8px; border-radius: 4px; background: var(--piste); overflow: hidden; margin-top: 6px; }
 .repas-barre.gros { height: 12px; margin-top: 0; }
 .repas-barre i { display: block; height: 100%; border-radius: inherit; transition: width .4s; }
-.repas-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.repas-detail { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; }
+#c-repas .grand { font-size: 44px; margin: 12px 0 12px; }
+.repas-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; }
+.repas-macros { display: grid; gap: 12px; }
+.repas-plus summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.repas-detail { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; margin-top: 12px; }
 .repas-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ligne); font-size: 0.95rem; }
 .repas-ligne:last-child { border-bottom: 0; }
 .repas-ligne small { display: block; margin-top: 2px; color: var(--doux); font: 400 11px var(--mono); }
-@media (max-width: 760px) { .repas-detail { grid-template-columns: 1fr; gap: 16px; } .repas-macros { gap: 10px; } }
+@media (max-width: 760px) { .repas-haut, .repas-detail { grid-template-columns: 1fr; gap: 16px; } }
 .c-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .badge { font: 600 11px var(--mono); letter-spacing: 0.06em; padding: 4px 9px; border-radius: 4px; }
 .grand { font: 600 64px/1 var(--sans); letter-spacing: -0.03em; margin: 22px 0 18px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1445,10 +1448,15 @@ function rendreRepas() {
     <div class="repas-barre"><i style="width:${pct(a[k], b?.[k])}%;background:${c}"></i></div></div>`;
   const heure = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   el.innerHTML = tete(`<span class="mono-lab" style="color:${coul}">● ${etatTxt}</span>`) + `
-    <div class="grand mono" style="color:${coul}">${nf(a.kcal)}<small> / ${b ? nf(b.kcal) : "–"} kcal mangées</small></div>
-    <div class="repas-barre gros"><i style="width:${pct(a.kcal, b?.kcal)}%;background:${coul}"></i></div>
-    <div class="repas-macros sep">${macro("Glucides", "glucides", C.ftp)}${macro("Protéines", "proteines", C.ctl)}${macro("Lipides", "lipides", C.seuil)}</div>
-    <div class="repas-detail sep">
+    <div class="repas-haut">
+      <div>
+        <div class="grand mono" style="color:${coul}">${nf(a.kcal)}<small> / ${b ? nf(b.kcal) : "–"} kcal</small></div>
+        <div class="repas-barre gros"><i style="width:${pct(a.kcal, b?.kcal)}%;background:${coul}"></i></div>
+      </div>
+      <div class="repas-macros">${macro("Glucides", "glucides", C.ftp)}${macro("Protéines", "proteines", C.ctl)}${macro("Lipides", "lipides", C.seuil)}</div>
+    </div>
+    <details class="repas-plus sep"${S.repasOuvert ? " open" : ""}><summary>Voir le détail · ${n.repas.length} repas · calcul de la cible</summary>
+    <div class="repas-detail">
       <div>
         <span class="mono-lab">DÉTAIL DES REPAS (${n.repas.length})</span>
         ${n.repas.length ? n.repas.map((r) => `<div class="repas-ligne"><span>${esc(r.texte)}<small>${heure(r.cree_le)} · G ${nf(r.glucides)} · P ${nf(r.proteines)} · L ${nf(r.lipides)} g</small></span><b class="mono">${nf(r.kcal)}</b></div>`).join("")
@@ -1461,7 +1469,9 @@ function rendreRepas() {
           `<div class="repas-ligne"><span><b>Total</b></span><b class="mono">${nf(b.kcal)}</b></div>`
           : `<p class="muted petit">Ajoute ton poids dans Intervals.icu pour calculer la cible.</p>`}
       </div>
-    </div>`;
+    </div></details>`;
+  // Le détail reste ouvert ou fermé quand la carte se rafraîchit
+  $(".repas-plus", el).ontoggle = (e) => { S.repasOuvert = e.target.open; };
 }
 
 // Zones calculées depuis tes seuils (Intervals.icu)
