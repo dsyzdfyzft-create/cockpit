@@ -469,6 +469,26 @@ a.btn { text-decoration: none; color: inherit; }
 .sig.ok { border-left-color: var(--vert); background: #f3faf5; }
 .sig.att { border-left-color: var(--orange); background: #fdf6ef; }
 .sig.alerte { border-left-color: var(--rouge); background: #fdf1f0; }
+.mx-global { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 6px; }
+.mx-global b { font: 600 34px var(--mono); }
+.mx-global span { color: var(--doux); }
+.mx-global strong { margin-left: 10px; font-size: 1.05rem; }
+.mx-global small { margin-left: auto; color: var(--doux); font-size: .8rem; }
+.mx-ligne { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .84rem; color: var(--texte2); }
+.mx-ligne b { font-family: var(--mono); color: var(--encre); }
+.mx-ligne small { color: var(--doux); }
+.mx-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .82rem; }
+.mx-table th { text-align: left; color: var(--doux); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--ligne); }
+.mx-table td { padding: 4px 6px; border-bottom: 1px solid var(--ligne); font-family: var(--mono); }
+.mx-table small { color: var(--doux); font-family: inherit; }
+.mx-zbarre { display: flex; gap: 2px; height: 8px; margin-top: 10px; }
+.mx-zbarre i { border-radius: 2px; background: #e0483e; }
+.mx-zones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.mx-zones b { font-size: .8rem; }
+.mx-zones small { color: var(--doux); font-size: .72rem; line-height: 1.35; }
+.mx-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 22px; }
+.mx-kv b { display: block; font: 600 20px var(--mono); }
+.mx-kv span { color: var(--doux); font-size: .8rem; }
 .radar-leg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin-top: 10px; }
 .radar-leg b { font: 600 16px var(--mono); margin-right: 6px; }
 .radar-leg span { font-weight: 600; font-size: .88rem; }
@@ -836,7 +856,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
       <button data-vue="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/></svg>Calculateur</button>
       <button data-vue="analyse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4M4 20h16M8.5 16v-5M12.5 16V8M16.5 16v-3"/></svg>Analyse</button>
       <div class="sous-nav" id="sous-nav">
-        <a href="#" data-sv-btn="jour">Aujourd'hui</a><a href="#" data-sv-btn="charge">Charge</a><a href="#" data-sv-btn="perf">Performance</a><a href="#" data-sv-btn="puissance">Puissance</a><a href="#" data-sv-btn="recup">Récupération</a><a href="#" data-sv-btn="journal">Journal</a><a href="#" data-sv-btn="reglages">Météo et réglages</a>
+        <a href="#" data-sv-btn="jour">Aujourd'hui</a><a href="#" data-sv-btn="charge">Charge</a><a href="#" data-sv-btn="perf">Performance</a><a href="#" data-sv-btn="matrice">Matrice</a><a href="#" data-sv-btn="puissance">Puissance</a><a href="#" data-sv-btn="recup">Récupération</a><a href="#" data-sv-btn="journal">Journal</a><a href="#" data-sv-btn="reglages">Météo et réglages</a>
       </div>
     </nav>
     <div class="lat-bas"><div class="avatar">V</div><div>Valentin<small>Triathlon · XTERRA</small></div></div>
@@ -854,7 +874,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
         </div>
       </div>
       <nav class="onglets" aria-label="Rubriques">
-        <button data-sv-btn="jour">Aujourd'hui</button><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="puissance">Puissance</button><button data-sv-btn="recup">Récupération</button><button data-sv-btn="journal">Journal</button><button data-sv-btn="reglages">Météo et réglages</button>
+        <button data-sv-btn="jour">Aujourd'hui</button><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="matrice">Matrice</button><button data-sv-btn="puissance">Puissance</button><button data-sv-btn="recup">Récupération</button><button data-sv-btn="journal">Journal</button><button data-sv-btn="reglages">Météo et réglages</button>
       </nav>
 
       <!-- Aujourd'hui -->
@@ -907,6 +927,18 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
       </section>
 
       <!-- Puissance -->
+      <section class="sous-vue" data-sv="matrice" hidden>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Matrice coureur</h3><span class="muted petit" id="mx-date"></span></div><div id="mx-tete"></div><div class="g" style="height:300px"><canvas id="g-mx-radar"></canvas></div><div class="radar-leg" id="mx-leg"></div><p class="note">Six branches notées sur 100 à partir des flux Strava de tes courses (90 derniers jours, l'année pour la vitesse). Les notes suivent des repères fixes, pas une cohorte. L'écart compare chaque branche à ta propre moyenne ; en pointillé, ta matrice il y a 6 mois.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Montée et descente selon la pente</h3></div><div class="g" style="height:300px"><canvas id="g-mx-pente"></canvas></div><div id="mx-montees"></div><p class="note">Vitesse verticale médiane par classe de pente de 2 % (VAM en montée, VDM en descente), mesurée sur des fenêtres de 30 s de course. Bande : du 25e au 75e centile des séances.</p></div>
+        </div>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Vitesse selon la durée</h3></div><div class="g" style="height:280px"><canvas id="g-mx-efforts"></canvas></div><div id="mx-records"></div><p class="note">Meilleure vitesse de l'année sur chaque durée, vélo et sauts GPS exclus. Vitesse critique : régression distance = Vc × durée + D′ sur les efforts de 3 à 20 min. Records comparés au temps attendu par la loi de Riegel depuis ton 10 km.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Que coûte ton allure ?</h3></div><div class="g" style="height:280px"><canvas id="g-mx-fc"></canvas></div><div id="mx-zones"></div><p class="note">FC médiane par tranche de 0,5 km/h, sur le plat, sans la marche ni les 3 premières minutes. Zones de Karvonen calculées avec ta FC de repos (médiane des 30 dernières nuits) et ta FC max.</p></div>
+        </div>
+        <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mx-endu"></div></div>
+      </section>
+
       <section class="sous-vue" data-sv="puissance" hidden>
         <div class="grille2">
           <div class="carte " ><div class="carte-titre"><h3>Radar de puissance</h3></div><div class="g" style="height:300px"><canvas id="g-radar-pw"></canvas></div><p class="note">Ta position dans le tableau de Coggan pour chaque durée. Pic vers les durées courtes : sprinteur ; vers la FTP : rouleur.</p></div>
@@ -2950,10 +2982,102 @@ async function charger() {
   }
 }
 
+// ============================================================
+// Matrice coureur (dashboard-data?vue=matrice), chargée à l'ouverture de la rubrique
+// ============================================================
+const MX_NOMS = { endurance: "Endurance", montee: "Montée", descente: "Descente", vitesse: "Vitesse", resilience: "Résilience", physiologie: "Physiologie" };
+function rendreMatrice() {
+  const sec = $('.sous-vue[data-sv="matrice"]');
+  if (!sec || sec.hidden) return;
+  if (!S.mxAt || Date.now() - S.mxAt > 10 * 60000) {
+    S.mxAt = Date.now();
+    fetch(API + "?vue=matrice", { headers: { "x-key": localStorage.getItem(CLE) || "" }, cache: "no-store" })
+      .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.error || "HTTP " + r.status)))))
+      .then((m) => { S.mx = m; rendreMatrice(); })
+      .catch((e) => { S.mx = { erreur: String(e.message || e) }; rendreMatrice(); });
+  }
+  const m = S.mx;
+  if (!m) { $("#mx-tete").innerHTML = `<p class="muted petit">Chargement…</p>`; return; }
+  if (m.erreur) { $("#mx-tete").innerHTML = `<p class="muted petit">Matrice indisponible (${esc(m.erreur)}).</p>`; return; }
+  const D = m.details, cles = Object.keys(MX_NOMS);
+  $("#mx-date").textContent = `${m.donnees.courses_90j} courses sur 90 j · ${m.donnees.courses_365j} sur l'année`;
+  const avant = m.il_y_a_6_mois?.note_globale;
+  $("#mx-tete").innerHTML = `<div class="mx-global"><b>${nf(m.note_globale, 0)}</b><span>/100</span><strong>${esc(m.profil)}</strong>${avant != null ? `<small>il y a 6 mois : ${nf(avant, 0)}</small>` : ""}</div>`;
+  const sign = (x) => (x == null ? "" : `${x > 0 ? "+" : ""}${nf(x, 0)} pt vs ta moyenne`);
+  $("#mx-leg").innerHTML = cles.map((k) => `<div><b>${nf(m.notes[k], 1)}</b><span>${MX_NOMS[k]}</span><small>${sign(m.ecart_a_ta_moyenne[k])}</small></div>`).join("");
+  const rOpts = { interaction: { mode: "nearest" }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, pointLabels: { font: { size: MOBILE ? 9 : 11 } }, grid: { color: C.ligne }, angleLines: { color: C.ligne } } } };
+  const ds = [{ label: "Aujourd'hui", data: cles.map((k) => m.notes[k] ?? 0), backgroundColor: "rgba(59,108,240,0.18)", borderColor: C.ctl, borderWidth: 2, pointBackgroundColor: C.ctl }];
+  if (m.il_y_a_6_mois?.notes) ds.push({ label: "Il y a 6 mois", data: cles.map((k) => m.il_y_a_6_mois.notes[k] ?? 0), backgroundColor: "transparent", borderColor: C.doux, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mx-radar", { type: "radar", data: { labels: cles.map((k) => MX_NOMS[k]), datasets: ds }, options: rOpts });
+
+  // Montée / descente par classe de pente (centre de classe : k + 1 %)
+  const pts = (o) => Object.entries(o || {}).map(([k, v]) => ({ x: Number(k) + 1, ...v })).sort((a, b) => a.x - b.x);
+  const up = pts(D.montee.vam_par_pente).filter((p) => p.x >= 2), down = pts(D.descente.vdm_par_pente).filter((p) => p.x <= -2);
+  const serie = (a, cle) => a.map((p) => ({ x: p.x, y: p[cle] }));
+  graph("g-mx-pente", {
+    type: "line",
+    data: { datasets: [
+      { label: "_p75 montée", data: serie(up, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(224,72,62,0.12)", fill: "+1" },
+      { label: "VAM (montée)", data: serie(up, "med"), borderColor: C.rouge, backgroundColor: C.rouge, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 montée", data: serie(up, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+      { label: "_p75 descente", data: serie(down, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(59,108,240,0.12)", fill: "+1" },
+      { label: "VDM (descente)", data: serie(down, "med"), borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 descente", data: serie(down, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+    ] },
+    options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { type: "linear", title: { display: true, text: "Pente (%)" } }, y: { min: 0, title: { display: true, text: "m/h" } } },
+      plugins: { tooltip: { filter: (it) => !String(it.dataset.label).startsWith("_"), callbacks: { label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} m/h (${[...up, ...down].find((p) => p.x === it.parsed.x)?.n ?? "?"} séances)` } } } },
+  });
+  const md = D.montee.vam_par_duree_de_montee || [];
+  const tranche = (t) => (t.a_s == null ? `> ${t.de_s / 60} min` : t.de_s ? `${t.de_s / 60}–${t.a_s / 60} min` : `< ${t.a_s / 60} min`);
+  $("#mx-montees").innerHTML = `<div class="mx-ligne"><span>Montées continues</span>${md.map((t) => `<span><b>${t.vam != null ? nf(t.vam) : "–"}</b> m/h <small>${tranche(t)} · ${t.n}</small></span>`).join("")}</div>`;
+
+  // Vitesse selon la durée
+  const ef = Object.entries(D.vitesse.meilleurs_efforts || {}).map(([d, v]) => ({ x: Number(d), y: v.kmh })).sort((a, b) => a.x - b.x);
+  const dlab = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${nf(s / 3600, s % 3600 ? 1 : 0)} h`);
+  const dsE = [{ label: "Meilleur effort", data: ef, borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 3 }];
+  if (D.vitesse.vc_kmh) dsE.push({ label: `Vitesse critique ${nf(D.vitesse.vc_kmh, 1)} km/h`, data: [{ x: 30, y: D.vitesse.vc_kmh }, { x: 5400, y: D.vitesse.vc_kmh }], borderColor: C.orange, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mx-efforts", {
+    type: "line", data: { datasets: dsE },
+    options: { scales: { x: { type: "logarithmic", min: 30, max: 5400, ticks: { autoSkip: false, maxRotation: 0, callback: (v) => ([30, 60, 300, 600, 1200, 3600].includes(v) ? dlab(v) : "") }, title: { display: true, text: "Durée" } }, y: { title: { display: true, text: "km/h" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => dlab(it[0].parsed.x), label: (it) => `${it.dataset.label} : ${nf(it.parsed.y, 1)} km/h · ${mmss(3600 / it.parsed.y)}/km` } } } },
+  });
+  const NOM_D = { 1000: "1 km", 5000: "5 km", 10000: "10 km", 15000: "15 km", 21097: "Semi", 30000: "30 km", 42195: "Marathon" };
+  const rg = D.vitesse.riegel || {};
+  $("#mx-records").innerHTML = `<table class="mx-table"><tr><th>Distance</th><th>Record</th><th>Riegel</th><th>Écart</th></tr>${Object.entries(D.vitesse.records_distance || {}).map(([L, r]) => {
+    const e = rg[L]?.ecart_pct;
+    return `<tr><td>${NOM_D[L] || L}</td><td>${hms(r.s)} <small>${esc(r.date)}</small></td><td>${rg[L] ? hms(rg[L].attendu_s) : "–"}</td><td style="color:${e == null ? "" : e > 15 ? C.doux : e < 0 ? C.vert : C.texte2}">${e == null ? "ancrage" : `${e > 0 ? "+" : ""}${nf(e, 1)} %`}</td></tr>`;
+  }).join("")}</table>`;
+
+  // Coût cardiaque
+  const P = D.physiologie;
+  graph("g-mx-fc", {
+    type: "line",
+    data: { datasets: [{ label: "FC médiane", data: (P.fc_par_vitesse || []).map((p) => ({ x: p.kmh, y: p.fc })), borderColor: C.fc, backgroundColor: C.fc, borderWidth: 2, pointRadius: 2 }] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "km/h" } }, y: { title: { display: true, text: "bpm" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => `${nf(it[0].parsed.x, 2)} km/h · ${mmss(3600 / it[0].parsed.x)}/km`, label: (it) => `${nf(it.parsed.y)} bpm (${P.fc_par_vitesse[it.dataIndex].n} séances)` } } } },
+  });
+  const zb = P.zones_karvonen_bpm || [], zh = P.heures_par_zone || [], tot = zh.reduce((a, b) => a + (b || 0), 0) || 1;
+  $("#mx-zones").innerHTML = `<div class="mx-ligne"><span>${P.fc_a_12kmh ? `<b>${P.fc_a_12kmh}</b> bpm à 12 km/h (${nf(P.reserve_cardiaque_a_12kmh_pct, 0)} % de réserve) · <b>${nf(P.cout_bpm_par_kmh, 1)}</b> bpm par km/h` : "Pas assez de données sur le plat"}</span></div>
+    <div class="mx-zbarre">${zh.map((h, i) => `<i style="flex:${Math.max(h || 0, tot * 0.01)};opacity:${0.3 + i * 0.17}"></i>`).join("")}</div>
+    <div class="mx-zones">${zh.map((h, i) => `<div><b>Z${i + 1}</b> <small>${zb[i]}${zb[i + 1] ? "–" + (zb[i + 1] - 1) : "+"} bpm<br>${nf(h, 1)} h · ${Math.round(((h || 0) / tot) * 100)} %</small></div>`).join("")}</div>`;
+
+  // Endurance et résilience
+  const E = D.endurance, R = D.resilience;
+  const kv = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  $("#mx-endu").innerHTML = `<div class="mx-kv">
+    ${kv(E.derive_allure_mediane_pct == null ? "–" : `${E.derive_allure_mediane_pct > 0 ? "+" : ""}${nf(E.derive_allure_mediane_pct, 1)} %`, `dérive d'allure (corrigée de la pente), dernier tiers vs premier, sur ${E.sorties_45min_plus} sorties de 45 min et plus`)}
+    ${kv(E.decouplage_fc_median_pct == null ? "–" : `${nf(E.decouplage_fc_median_pct, 1)} %`, "découplage allure/FC médian (négatif : le cœur dérive)")}
+    ${kv(`${Math.floor(E.plus_longue_min / 60)} h ${String(E.plus_longue_min % 60).padStart(2, "0")}`, "plus longue sortie sur 90 jours")}
+    ${kv(`${nf(R.km_4_semaines, 0)} km`, `sur 4 semaines, pour ${nf(R.km_habituel_4_semaines, 0)} km d'habitude (${nf(R.charge_vs_habitude_pct, 0)} %)`)}
+    ${kv(`${R.semaines_actives_sur_12}/12`, "semaines avec au moins une course")}
+    ${kv(R.sorties_hors_du_lot?.length || 0, R.sorties_hors_du_lot?.length ? "sorties plus longues de 10 % que la plus longue des 30 jours d'avant : " + R.sorties_hors_du_lot.map((x) => `${esc(x.date)} (${nf(x.km, 1)} km)`).join(", ") : "sortie nettement plus longue que d'habitude sur 4 semaines")}
+  </div>`;
+}
+
 const RENDUS = [rendreEntete, rendreKpis, rendreDecision, rendreReadiness, rendreDrapeau, rendreEquilibre, rendreRepas, rendreZones, rendreJournal,
   rendreGlissant, rendrePmc, rendreVolume, rendreAllure, rendreEfficacite, rendreRepartition, rendreZonesRep, rendrePuissance,
   rendreBienEtre, rendreDeuxHrv, rendrePoids, rendreCourse, rendreArc, rendrePlan,
-  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode];
+  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode, rendreMatrice];
 
 function toutRendre() {
   if (!S.d) return;
