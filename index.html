@@ -867,7 +867,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
       <button data-vue="pacing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 19l5-9 4 5 3-6 6 10z"/><circle cx="17" cy="5" r="1.6"/></svg>Pacing</button>
       <button data-vue="analyse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4M4 20h16M8.5 16v-5M12.5 16V8M16.5 16v-3"/></svg>Analyse</button>
       <div class="sous-nav" id="sous-nav">
-        <a href="#" data-sv-btn="jour">Aujourd'hui</a><a href="#" data-sv-btn="charge">Charge</a><a href="#" data-sv-btn="perf">Performance</a><a href="#" data-sv-btn="matrice">Matrice</a><a href="#" data-sv-btn="puissance">Puissance</a><a href="#" data-sv-btn="recup">Récupération</a><a href="#" data-sv-btn="journal">Journal</a><a href="#" data-sv-btn="reglages">Météo et réglages</a>
+        <a href="#" data-sv-btn="jour">Aujourd'hui</a><a href="#" data-sv-btn="charge">Charge</a><a href="#" data-sv-btn="perf">Performance</a><a href="#" data-sv-btn="matrice">Matrice course</a><a href="#" data-sv-btn="matvelo">Matrice vélo</a><a href="#" data-sv-btn="puissance">Puissance</a><a href="#" data-sv-btn="recup">Récupération</a><a href="#" data-sv-btn="journal">Journal</a><a href="#" data-sv-btn="reglages">Météo et réglages</a>
       </div>
     </nav>
     <div class="lat-bas"><div class="avatar">V</div><div>Valentin<small>Triathlon · XTERRA</small></div></div>
@@ -885,7 +885,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
         </div>
       </div>
       <nav class="onglets" aria-label="Rubriques">
-        <button data-sv-btn="jour">Aujourd'hui</button><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="matrice">Matrice</button><button data-sv-btn="puissance">Puissance</button><button data-sv-btn="recup">Récupération</button><button data-sv-btn="journal">Journal</button><button data-sv-btn="reglages">Météo et réglages</button>
+        <button data-sv-btn="jour">Aujourd'hui</button><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="matrice">Matrice course</button><button data-sv-btn="matvelo">Matrice vélo</button><button data-sv-btn="puissance">Puissance</button><button data-sv-btn="recup">Récupération</button><button data-sv-btn="journal">Journal</button><button data-sv-btn="reglages">Météo et réglages</button>
       </nav>
 
       <!-- Aujourd'hui -->
@@ -949,6 +949,19 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
         </div>
         <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mx-endu"></div></div>
         <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mx-seances"></div><p class="note">GAP : allure corrigée de la pente (coût de Minetti). Dérive : allure du dernier tiers vs premier. Découplage : rapport allure/FC entre les deux moitiés. Rendement : mètres parcourus par battement de cœur. Météo réelle au départ (Open-Meteo).</p></div>
+      </section>
+
+      <section class="sous-vue" data-sv="matvelo" hidden>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Matrice cycliste</h3><span class="muted petit" id="mv-date"></span></div><div id="mv-tete"></div><div class="g" style="height:300px"><canvas id="g-mv-radar"></canvas></div><div class="radar-leg" id="mv-leg"></div><p class="note">Six branches notées sur 100 à partir des flux Strava de tes sorties vélo (route, VTT, gravel, home trainer ; 90 derniers jours, l'année pour la puissance). Repères fixes, pas une cohorte ; en pointillé, il y a 6 mois.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Montée et descente selon la pente</h3></div><div class="g" style="height:300px"><canvas id="g-mv-pente"></canvas></div><div id="mv-montees"></div><p class="note">Vitesse verticale médiane par classe de pente de 2 %, sur des fenêtres de 30 s (home trainer exclu). Bande : du 25e au 75e centile des sorties. Montées continues : 3 % et plus, avec les watts moyens.</p></div>
+        </div>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Courbe de puissance</h3></div><div class="g" style="height:280px"><canvas id="g-mv-puissance"></canvas></div><div id="mv-pc"></div><p class="note">Meilleure puissance moyenne de l'année sur chaque durée. Puissance critique : régression travail = PC × durée + W′ sur les efforts de 3 à 20 min. W/kg avec le poids d'Intervals.icu.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Que coûtent tes watts ?</h3></div><div class="g" style="height:280px"><canvas id="g-mv-fc"></canvas></div><div id="mv-zones"></div><p class="note">FC médiane par tranche de 10 W, après les 10 premières minutes. Physiologie : FC à 65 % de ta PC en % de ta réserve cardiaque (Karvonen).</p></div>
+        </div>
+        <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mv-endu"></div></div>
+        <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mv-seances"></div><p class="note">NP : puissance normalisée. IF et TSS calculés sur ta PC. Découplage : rapport watts/FC entre les deux moitiés (négatif : le cœur dérive ; sous −5 %, l'endurance de base est à travailler).</p></div>
       </section>
 
       <section class="sous-vue" data-sv="puissance" hidden>
@@ -3237,10 +3250,104 @@ function rendrePlanPacing() {
   $("#pc-suppr").onclick = async () => { if (!confirm(`Supprimer le plan « ${o.nom} » ?`)) return; try { await pcApi({ action: "supprimer", id: o.id }); PC.ouvert = null; PC.plans = null; rendrePacing(); } catch (e) { alert(e.message); } };
 }
 
+// ============================================================
+// Matrice cycliste (calcul dans dashboard-data, _shared/matrice_velo.ts)
+// ============================================================
+const MV_NOMS = { endurance: "Endurance", montee: "Montée", descente: "Descente", puissance: "Puissance", resilience: "Résilience", physiologie: "Physiologie" };
+const SPORT_VELO = { Ride: "Route", MountainBikeRide: "VTT", GravelRide: "Gravel", VirtualRide: "Home trainer" };
+function rendreMatriceVelo() {
+  const sec = $('.sous-vue[data-sv="matvelo"]');
+  if (!sec || sec.hidden) return;
+  if (!S.mvAt || Date.now() - S.mvAt > 10 * 60000) {
+    S.mvAt = Date.now();
+    fetch(API + "?vue=matrice_velo", { headers: { "x-key": localStorage.getItem(CLE) || "" }, cache: "no-store" })
+      .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.error || "HTTP " + r.status)))))
+      .then((m) => { S.mv = m; rendreMatriceVelo(); })
+      .catch((e) => { S.mv = { erreur: String(e.message || e) }; rendreMatriceVelo(); });
+  }
+  const m = S.mv;
+  if (!m) { $("#mv-tete").innerHTML = `<p class="muted petit">Chargement…</p>`; return; }
+  if (m.erreur) { $("#mv-tete").innerHTML = `<p class="muted petit">Matrice vélo indisponible (${esc(m.erreur)}).</p>`; return; }
+  const D = m.details, cles = Object.keys(MV_NOMS);
+  $("#mv-date").textContent = `${m.donnees.sorties_90j} sorties sur 90 j · ${m.donnees.sorties_365j} sur l'année`;
+  const avant = m.il_y_a_6_mois?.note_globale;
+  $("#mv-tete").innerHTML = m.note_globale == null ? `<p class="muted petit">Pas encore de sortie vélo dans la matrice.</p>` : `<div class="mx-global"><b>${nf(m.note_globale, 0)}</b><span>/100</span><strong>${esc(m.profil)}</strong>${avant != null ? `<small>il y a 6 mois : ${nf(avant, 0)}</small>` : ""}</div>`;
+  const sign = (x) => (x == null ? "" : `${x > 0 ? "+" : ""}${nf(x, 0)} pt vs ta moyenne`);
+  $("#mv-leg").innerHTML = cles.map((k) => `<div><b>${m.notes[k] == null ? "–" : nf(m.notes[k], 1)}</b><span>${MV_NOMS[k]}</span><small>${sign(m.ecart_a_ta_moyenne[k])}</small></div>`).join("");
+  const ds = [{ label: "Aujourd'hui", data: cles.map((k) => m.notes[k] ?? 0), backgroundColor: "rgba(59,108,240,0.18)", borderColor: C.ctl, borderWidth: 2, pointBackgroundColor: C.ctl }];
+  if (m.il_y_a_6_mois?.notes) ds.push({ label: "Il y a 6 mois", data: cles.map((k) => m.il_y_a_6_mois.notes[k] ?? 0), backgroundColor: "transparent", borderColor: C.doux, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mv-radar", { type: "radar", data: { labels: cles.map((k) => MV_NOMS[k]), datasets: ds }, options: { interaction: { mode: "nearest" }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, pointLabels: { font: { size: MOBILE ? 9 : 11 } }, grid: { color: C.ligne }, angleLines: { color: C.ligne } } } } });
+
+  // Pentes
+  const pts = (o) => Object.entries(o || {}).map(([k, v]) => ({ x: Number(k) + 1, ...v })).sort((a, b) => a.x - b.x);
+  const up = pts(D.montee.vam_par_pente).filter((p) => p.x >= 2), down = pts(D.descente.vdm_par_pente).filter((p) => p.x <= -2);
+  const serie = (a, cle) => a.map((p) => ({ x: p.x, y: p[cle] }));
+  graph("g-mv-pente", {
+    type: "line",
+    data: { datasets: [
+      { label: "_p75 montée", data: serie(up, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(224,72,62,0.12)", fill: "+1" },
+      { label: "VAM (montée)", data: serie(up, "med"), borderColor: C.rouge, backgroundColor: C.rouge, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 montée", data: serie(up, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+      { label: "_p75 descente", data: serie(down, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(59,108,240,0.12)", fill: "+1" },
+      { label: "VDM (descente)", data: serie(down, "med"), borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 descente", data: serie(down, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+    ] },
+    options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { type: "linear", title: { display: true, text: "Pente (%)" } }, y: { min: 0, title: { display: true, text: "m/h" } } },
+      plugins: { tooltip: { filter: (it) => !String(it.dataset.label).startsWith("_"), callbacks: { label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} m/h (${[...up, ...down].find((p) => p.x === it.parsed.x)?.n ?? "?"} sorties)` } } } },
+  });
+  const md = D.montee.vam_par_duree_de_montee || [];
+  const tranche = (t) => (t.a_s == null ? `> ${t.de_s / 60} min` : t.de_s ? `${t.de_s / 60}–${t.a_s / 60} min` : `< ${t.a_s / 60} min`);
+  $("#mv-montees").innerHTML = `<div class="mx-ligne"><span>Montées continues</span>${md.map((t) => `<span><b>${t.vam != null ? nf(t.vam) : "–"}</b> m/h${t.watts ? ` · ${t.watts} W` : ""} <small>${tranche(t)} · ${t.n}</small></span>`).join("")}</div>`;
+
+  // Courbe de puissance
+  const P = D.puissance, kg = P.poids_kg;
+  const cb = Object.entries(P.courbe || {}).map(([d, v]) => ({ x: Number(d), y: v.w, wkg: v.wkg })).sort((a, b) => a.x - b.x);
+  const dlab = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${nf(s / 3600, s % 3600 ? 1 : 0)} h`);
+  const dsP = [{ label: "Meilleure puissance", data: cb, borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 3 }];
+  if (P.pc_w) dsP.push({ label: `PC ${P.pc_w} W`, data: [{ x: 5, y: P.pc_w }, { x: 7200, y: P.pc_w }], borderColor: C.orange, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mv-puissance", {
+    type: "line", data: { datasets: dsP },
+    options: { scales: { x: { type: "logarithmic", min: 5, max: 7200, ticks: { autoSkip: false, maxRotation: 0, callback: (v) => ([5, 30, 60, 300, 1200, 3600].includes(v) ? dlab(v) : "") }, title: { display: true, text: "Durée" } }, y: { title: { display: true, text: "W" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => dlab(it[0].parsed.x), label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} W${kg ? ` · ${nf(it.parsed.y / kg, 2)} W/kg` : ""}` } } } },
+  });
+  const cle = [5, 60, 300, 1200, 3600].filter((d) => P.courbe?.[d]);
+  $("#mv-pc").innerHTML = `<div class="mx-kv">${P.pc_w ? `<div><b>${P.pc_w} W</b><span>puissance critique${P.pc_wkg ? ` · ${nf(P.pc_wkg, 2)} W/kg` : ""}</span></div><div><b>${nf(P.w_prime_kj, 1)} kJ</b><span>W′ (réserve au-dessus de la PC)</span></div>` : `<div><b>–</b><span>pas assez d'efforts de 3 à 20 min pour la PC</span></div>`}
+    ${cle.map((d) => `<div><b>${P.courbe[d].w} W</b><span>${dlab(d)}${P.courbe[d].wkg ? ` · ${nf(P.courbe[d].wkg, 2)} W/kg` : ""}</span></div>`).join("")}</div>`;
+
+  // FC par puissance et zones
+  const Ph = D.physiologie;
+  graph("g-mv-fc", {
+    type: "line",
+    data: { datasets: [{ label: "FC médiane", data: (Ph.fc_par_puissance || []).map((p) => ({ x: p.w, y: p.fc })), borderColor: C.fc, backgroundColor: C.fc, borderWidth: 2, pointRadius: 2 }] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "W" } }, y: { title: { display: true, text: "bpm" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => `${nf(it[0].parsed.x)} W`, label: (it) => `${nf(it.parsed.y)} bpm (${Ph.fc_par_puissance[it.dataIndex].n} sorties)` } } } },
+  });
+  const zb = Ph.zones_karvonen_bpm || [], zh = Ph.heures_par_zone || [], tot = zh.reduce((a, b) => a + (b || 0), 0) || 1;
+  $("#mv-zones").innerHTML = `<div class="mx-ligne"><span>${Ph.fc_a_puissance_ref ? `<b>${Ph.fc_a_puissance_ref}</b> bpm à ${Ph.puissance_ref_w} W (${nf(Ph.reserve_cardiaque_pct, 0)} % de réserve) · <b>${nf(Ph.cout_bpm_par_10w, 1)}</b> bpm par 10 W` : "Pas assez de données FC et puissance"}</span></div>
+    <div class="mx-zbarre">${zh.map((h, i) => `<i style="flex:${Math.max(h || 0, tot * 0.01)};opacity:${0.3 + i * 0.17}"></i>`).join("")}</div>
+    <div class="mx-zones">${zh.map((h, i) => `<div><b>Z${i + 1}</b> <small>${zb[i]}${zb[i + 1] ? "–" + (zb[i + 1] - 1) : "+"} bpm<br>${nf(h, 1)} h · ${Math.round(((h || 0) / tot) * 100)} %</small></div>`).join("")}</div>`;
+
+  // Endurance et résilience
+  const E = D.endurance, R = D.resilience, kv = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  $("#mv-endu").innerHTML = `<div class="mx-kv">
+    ${kv(E.decouplage_median_pct == null ? "–" : `${nf(E.decouplage_median_pct, 1)} %`, `découplage watts/FC médian sur ${E.sorties_1h_plus} sorties d'1 h et plus (sous −5 % : le cœur dérive)`)}
+    ${kv(`${Math.floor(E.plus_longue_min / 60)} h ${String(E.plus_longue_min % 60).padStart(2, "0")}`, "plus longue sortie")}
+    ${kv(`${nf(R.h_4_semaines, 1)} h`, `sur 4 semaines, pour ${nf(R.h_habituel_4_semaines, 1)} h d'habitude (${R.charge_vs_habitude_pct == null ? "–" : nf(R.charge_vs_habitude_pct, 0) + " %"})`)}
+    ${kv(`${R.semaines_actives_sur_12}/12`, "semaines avec au moins une sortie")}
+  </div>`;
+
+  // Dernières sorties
+  const L = m.dernieres_seances || [], v = (x, f) => (x == null ? "–" : f(x));
+  $("#mv-seances").innerHTML = !L.length ? `<p class="muted petit">Aucune sortie enregistrée.</p>` : `<table class="mx-table">
+    <tr><th>Date</th><th>Type</th><th>km</th><th>Durée</th><th>D+</th><th>km/h</th><th>Moy.</th><th>NP</th><th>IF</th><th>TSS</th><th>Découplage</th><th>Travail</th><th>Météo</th></tr>
+    ${L.map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(SPORT_VELO[x.sport] || x.sport || "")}</td><td>${nf(x.km, 1)}</td><td>${hms(x.duree_min * 60)}</td><td>${v(x.dplus_m, nf)}</td><td>${v(x.vitesse_kmh, (y) => nf(y, 1))}</td><td>${v(x.puissance_moy_w, (y) => y + " W")}</td><td>${v(x.np_w, (y) => y + " W")}</td><td>${v(x.if, (y) => nf(y, 2))}</td><td>${v(x.tss, nf)}</td><td>${v(x.decouplage_pct, (y) => `${y > 0 ? "+" : ""}${nf(y, 1)} %`)}</td><td>${v(x.travail_kj, (y) => y + " kJ")}</td><td>${x.meteo ? `${nf(x.meteo.temp_c, 0)} °C · ${nf(x.meteo.vent_kmh, 0)} km/h` : "–"}</td></tr>`).join("")}
+  </table>`;
+}
+
 const RENDUS = [rendreEntete, rendreKpis, rendreDecision, rendreReadiness, rendreDrapeau, rendreEquilibre, rendreRepas, rendreZones, rendreJournal,
   rendreGlissant, rendrePmc, rendreVolume, rendreAllure, rendreEfficacite, rendreRepartition, rendreZonesRep, rendrePuissance,
   rendreBienEtre, rendreDeuxHrv, rendrePoids, rendreCourse, rendreArc, rendrePlan,
-  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode, rendreMatrice, rendrePacing];
+  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode, rendreMatrice, rendreMatriceVelo, rendrePacing];
 
 function toutRendre() {
   if (!S.d) return;
