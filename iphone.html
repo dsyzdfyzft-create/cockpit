@@ -470,6 +470,38 @@ a.btn { text-decoration: none; color: inherit; }
 .sig.ok { border-left-color: var(--vert); background: #f3faf5; }
 .sig.att { border-left-color: var(--orange); background: #fdf6ef; }
 .sig.alerte { border-left-color: var(--rouge); background: #fdf1f0; }
+.pc-form textarea { font: 500 14px var(--mono); border: 1px solid var(--ligne); border-radius: 6px; padding: 10px 12px; background: var(--surface); color: var(--encre); width: 100%; resize: vertical; }
+.pc-form input[type=file] { font-size: 13px; }
+.pc-ligne { cursor: pointer; }
+.pc-frise { display: flex; height: 12px; border-radius: 4px; overflow: hidden; margin: 14px 0 10px; }
+.pc-frise i { display: block; min-width: 3px; }
+.pc-ligne:hover td { background: var(--clair); }
+.pc-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.mx-global { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 6px; }
+.mx-global b { font: 600 34px var(--mono); }
+.mx-global span { color: var(--doux); }
+.mx-global strong { margin-left: 10px; font-size: 1.05rem; }
+.mx-global small { margin-left: auto; color: var(--doux); font-size: .8rem; }
+.mx-ligne { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .84rem; color: var(--texte2); }
+.mx-ligne b { font-family: var(--mono); color: var(--encre); }
+.mx-ligne small { color: var(--doux); }
+.mx-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .82rem; display: block; overflow-x: auto; white-space: nowrap; }
+.mx-table th { text-align: left; color: var(--doux); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--ligne); }
+.mx-table td { padding: 4px 6px; border-bottom: 1px solid var(--ligne); font-family: var(--mono); }
+.mx-table small { color: var(--doux); font-family: inherit; }
+.mx-zbarre { display: flex; gap: 2px; height: 8px; margin-top: 10px; }
+.mx-zbarre i { border-radius: 2px; background: #e0483e; }
+.mx-zones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.mx-zones b { font-size: .8rem; }
+.mx-zones small { color: var(--doux); font-size: .72rem; line-height: 1.35; }
+.mx-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 22px; }
+.mx-kv b { display: block; font: 600 20px var(--mono); }
+.mx-kv span { color: var(--doux); font-size: .8rem; }
+@media print {
+  .lateral, .pc-ecran, .pc-actions, #pc-debrief .seuils-btns, .btn-chat, nav { display: none !important; }
+  #vue-pacing .carte { break-inside: avoid; box-shadow: none; }
+  body, main { background: #fff !important; }
+}
 .radar-leg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin-top: 10px; }
 .radar-leg b { font: 600 16px var(--mono); margin-right: 6px; }
 .radar-leg span { font-weight: 600; font-size: .88rem; }
@@ -923,7 +955,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
     <section class="onglet" id="o-plan" hidden>
       <p class="muted petit" id="plan-resume" style="margin:0 2px 2px"></p>
       <div class="realisation petit" id="plan-realisation" style="margin:0 2px 6px"></div>
-      <nav class="onglets"><button data-sv-btn="semaines">Semaines</button><button data-sv-btn="objectif">Objectif</button><button data-sv-btn="predicteur">Prédicteur</button><button data-sv-btn="nutrition">Nutrition</button></nav>
+      <nav class="onglets"><button data-sv-btn="semaines">Semaines</button><button data-sv-btn="objectif">Objectif</button><button data-sv-btn="predicteur">Prédicteur</button><button data-sv-btn="nutrition">Nutrition</button><button data-sv-btn="pacing">Pacing</button></nav>
       <div class="sous-vue" data-sv="semaines">
         <div class="plan-nav">
           <div class="plan-nav-g"><button class="btn btn-icone" data-pnav="-1" aria-label="Plus ancien">‹</button><button class="btn" data-pnav="0">Auj.</button><button class="btn btn-icone" data-pnav="1" aria-label="Plus récent">›</button></div>
@@ -948,12 +980,17 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
       <div class="sous-vue" data-sv="nutrition" hidden>
         <div class="carte"><div class="carte-titre"><h3>Nutrition à l'effort</h3></div><div id="c-nutri"></div></div>
       </div>
+      <div class="sous-vue" data-sv="pacing" id="vue-pacing" hidden>
+        <div class="carte pc-ecran"><div class="carte-titre"><h3>Nouveau plan</h3></div><div id="pc-form"></div></div>
+        <div class="carte pc-ecran"><div class="carte-titre"><h3>Mes plans</h3></div><div id="pc-liste"></div></div>
+        <div id="pc-plan"></div>
+      </div>
     </section>
 
     <!-- ===== ANALYSE ===== -->
     <section class="onglet" id="o-analyse" hidden>
       <div class="barre-cmd"><div class="seg"><button data-plage="7">1s</button><button data-plage="28">4s</button><button data-plage="84">12s</button><button data-plage="182">6m</button><button data-plage="365">1a</button></div><div class="seg"><button data-unite="km">km</button><button data-unite="mi">mi</button></div></div>
-      <nav class="onglets"><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="puissance">Puissance</button></nav>
+      <nav class="onglets"><button data-sv-btn="charge">Charge</button><button data-sv-btn="perf">Performance</button><button data-sv-btn="puissance">Puissance</button><button data-sv-btn="matrice">Matrice course</button><button data-sv-btn="matvelo">Matrice vélo</button></nav>
       <div class="sous-vue" data-sv="charge">
         <div class="kpis" id="c-kpis"></div>
         <p class="forme-txt" id="forme-txt"></p>
@@ -980,6 +1017,33 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
         <div class="carte"><div class="carte-titre"><h3>Profil de puissance</h3></div><div id="c-power"></div></div>
         <div class="carte"><div class="carte-titre"><h3>Seuils</h3><span class="muted petit">envoyés à Intervals</span></div><div id="c-seuils"></div></div>
       </div>
+      <section class="sous-vue" data-sv="matrice" hidden>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Matrice coureur</h3><span class="muted petit" id="mx-date"></span></div><div id="mx-tete"></div><div class="g" style="height:300px"><canvas id="g-mx-radar"></canvas></div><div class="radar-leg" id="mx-leg"></div><p class="note">Six branches notées sur 100 à partir des flux Strava de tes courses (90 derniers jours, l'année pour la vitesse). Les notes suivent des repères fixes, pas une cohorte. L'écart compare chaque branche à ta propre moyenne ; en pointillé, ta matrice il y a 6 mois.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Montée et descente selon la pente</h3></div><div class="g" style="height:300px"><canvas id="g-mx-pente"></canvas></div><div id="mx-montees"></div><p class="note">Vitesse verticale médiane par classe de pente de 2 % (VAM en montée, VDM en descente), mesurée sur des fenêtres de 30 s de course. Bande : du 25e au 75e centile des séances.</p></div>
+        </div>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Vitesse selon la durée</h3></div><div class="g" style="height:280px"><canvas id="g-mx-efforts"></canvas></div><div id="mx-records"></div><p class="note">Meilleure vitesse de l'année sur chaque durée, vélo et sauts GPS exclus. Vitesse critique : régression distance = Vc × durée + D′ sur les efforts de 3 à 20 min. Records comparés au temps attendu par la loi de Riegel depuis ton 10 km.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Que coûte ton allure ?</h3></div><div class="g" style="height:280px"><canvas id="g-mx-fc"></canvas></div><div id="mx-zones"></div><p class="note">FC médiane par tranche de 0,5 km/h, sur le plat, sans la marche ni les 3 premières minutes. Zones de Karvonen calculées avec ta FC de repos (médiane des 30 dernières nuits) et ta FC max.</p></div>
+        </div>
+        <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mx-endu"></div></div>
+        <div class="carte"><div class="carte-titre"><h3>Résistance à la fatigue</h3></div><div id="mx-fatigue"></div><p class="note">Meilleure allure de l'année (corrigée de la pente) sur 5 et 20 min, à frais et après 1 h ou 1 h 30 de course dans la même sortie. Le % compare au meilleur à frais : plus il reste haut, mieux tu tiens en fin de course.</p></div>
+        <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mx-seances"></div><p class="note">GAP : allure corrigée de la pente (coût de Minetti). Dérive : allure du dernier tiers vs premier. Découplage : rapport allure/FC entre les deux moitiés. Rendement : mètres parcourus par battement de cœur. Météo réelle au départ (Open-Meteo).</p></div>
+      </section>
+
+      <section class="sous-vue" data-sv="matvelo" hidden>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Matrice cycliste</h3><span class="muted petit" id="mv-date"></span></div><div id="mv-tete"></div><div class="g" style="height:300px"><canvas id="g-mv-radar"></canvas></div><div class="radar-leg" id="mv-leg"></div><p class="note">Six branches notées sur 100 à partir des flux Strava de tes sorties vélo (route, VTT, gravel, home trainer ; 90 derniers jours, l'année pour la puissance). Repères fixes, pas une cohorte ; en pointillé, il y a 6 mois.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Montée et descente selon la pente</h3></div><div class="g" style="height:300px"><canvas id="g-mv-pente"></canvas></div><div id="mv-montees"></div><p class="note">Vitesse verticale médiane par classe de pente de 2 %, sur des fenêtres de 30 s (home trainer exclu). Bande : du 25e au 75e centile des sorties. Montées continues : 3 % et plus, avec les watts moyens.</p></div>
+        </div>
+        <div class="grille2">
+          <div class="carte"><div class="carte-titre"><h3>Courbe de puissance</h3></div><div class="g" style="height:280px"><canvas id="g-mv-puissance"></canvas></div><div id="mv-pc"></div><p class="note">Meilleure puissance moyenne de l'année sur chaque durée. Puissance critique : régression travail = PC × durée + W′ sur les efforts de 3 à 20 min. W/kg avec le poids d'Intervals.icu.</p></div>
+          <div class="carte"><div class="carte-titre"><h3>Que coûtent tes watts ?</h3></div><div class="g" style="height:280px"><canvas id="g-mv-fc"></canvas></div><div id="mv-zones"></div><p class="note">FC médiane par tranche de 10 W, après les 10 premières minutes. Physiologie : FC à 65 % de ta PC en % de ta réserve cardiaque (Karvonen).</p></div>
+        </div>
+        <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mv-endu"></div></div>
+        <div class="carte"><div class="carte-titre"><h3>Résistance à la fatigue</h3></div><div id="mv-fatigue"></div><p class="note">Meilleure puissance de l'année sur 5 et 20 min, à frais et après 1 500 ou 2 500 kJ déjà dépensés dans la même sortie (≈ 1 h 45 et 3 h à ton rythme d'endurance). Le % compare au meilleur à frais : c'est ce qui compte en fin de XTERRA.</p></div>
+        <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mv-seances"></div><p class="note">NP : puissance normalisée. IF et TSS calculés sur ta PC. Découplage : rapport watts/FC entre les deux moitiés (négatif : le cœur dérive ; sous −5 %, l'endurance de base est à travailler).</p></div>
+      </section>
     </section>
 
     <!-- ===== OUTILS ===== -->
@@ -2959,10 +3023,416 @@ async function charger() {
   }
 }
 
+// Matrices course et vélo, Pacing : même code que index.html
+const MX_NOMS = { endurance: "Endurance", montee: "Montée", descente: "Descente", vitesse: "Vitesse", resilience: "Résilience", physiologie: "Physiologie" };
+function rendreMatrice() {
+  const sec = $('.sous-vue[data-sv="matrice"]');
+  if (!sec || sec.hidden) return;
+  if (!S.mxAt || Date.now() - S.mxAt > 10 * 60000) {
+    S.mxAt = Date.now();
+    fetch(API + "?vue=matrice", { headers: { "x-key": localStorage.getItem(CLE) || "" }, cache: "no-store" })
+      .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.error || "HTTP " + r.status)))))
+      .then((m) => { S.mx = m; rendreMatrice(); })
+      .catch((e) => { S.mx = { erreur: String(e.message || e) }; rendreMatrice(); });
+  }
+  const m = S.mx;
+  if (!m) { $("#mx-tete").innerHTML = `<p class="muted petit">Chargement…</p>`; return; }
+  if (m.erreur) { $("#mx-tete").innerHTML = `<p class="muted petit">Matrice indisponible (${esc(m.erreur)}).</p>`; return; }
+  const D = m.details, cles = Object.keys(MX_NOMS);
+  $("#mx-date").textContent = `${m.donnees.courses_90j} courses sur 90 j · ${m.donnees.courses_365j} sur l'année`;
+  const avant = m.il_y_a_6_mois?.note_globale;
+  $("#mx-tete").innerHTML = `<div class="mx-global"><b>${nf(m.note_globale, 0)}</b><span>/100</span><strong>${esc(m.profil)}</strong>${avant != null ? `<small>il y a 6 mois : ${nf(avant, 0)}</small>` : ""}</div>`;
+  const sign = (x) => (x == null ? "" : `${x > 0 ? "+" : ""}${nf(x, 0)} pt vs ta moyenne`);
+  $("#mx-leg").innerHTML = cles.map((k) => `<div><b>${nf(m.notes[k], 1)}</b><span>${MX_NOMS[k]}</span><small>${sign(m.ecart_a_ta_moyenne[k])}</small></div>`).join("");
+  const rOpts = { interaction: { mode: "nearest" }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, pointLabels: { font: { size: MOBILE ? 9 : 11 } }, grid: { color: C.ligne }, angleLines: { color: C.ligne } } } };
+  const ds = [{ label: "Aujourd'hui", data: cles.map((k) => m.notes[k] ?? 0), backgroundColor: "rgba(59,108,240,0.18)", borderColor: C.ctl, borderWidth: 2, pointBackgroundColor: C.ctl }];
+  if (m.il_y_a_6_mois?.notes) ds.push({ label: "Il y a 6 mois", data: cles.map((k) => m.il_y_a_6_mois.notes[k] ?? 0), backgroundColor: "transparent", borderColor: C.doux, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mx-radar", { type: "radar", data: { labels: cles.map((k) => MX_NOMS[k]), datasets: ds }, options: rOpts });
+
+  // Montée / descente par classe de pente (centre de classe : k + 1 %)
+  const pts = (o) => Object.entries(o || {}).map(([k, v]) => ({ x: Number(k) + 1, ...v })).sort((a, b) => a.x - b.x);
+  const up = pts(D.montee.vam_par_pente).filter((p) => p.x >= 2), down = pts(D.descente.vdm_par_pente).filter((p) => p.x <= -2);
+  const serie = (a, cle) => a.map((p) => ({ x: p.x, y: p[cle] }));
+  graph("g-mx-pente", {
+    type: "line",
+    data: { datasets: [
+      { label: "_p75 montée", data: serie(up, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(224,72,62,0.12)", fill: "+1" },
+      { label: "VAM (montée)", data: serie(up, "med"), borderColor: C.rouge, backgroundColor: C.rouge, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 montée", data: serie(up, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+      { label: "_p75 descente", data: serie(down, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(59,108,240,0.12)", fill: "+1" },
+      { label: "VDM (descente)", data: serie(down, "med"), borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 descente", data: serie(down, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+    ] },
+    options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { type: "linear", title: { display: true, text: "Pente (%)" } }, y: { min: 0, title: { display: true, text: "m/h" } } },
+      plugins: { tooltip: { filter: (it) => !String(it.dataset.label).startsWith("_"), callbacks: { label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} m/h (${[...up, ...down].find((p) => p.x === it.parsed.x)?.n ?? "?"} séances)` } } } },
+  });
+  const md = D.montee.vam_par_duree_de_montee || [];
+  const tranche = (t) => (t.a_s == null ? `> ${t.de_s / 60} min` : t.de_s ? `${t.de_s / 60}–${t.a_s / 60} min` : `< ${t.a_s / 60} min`);
+  $("#mx-montees").innerHTML = `<div class="mx-ligne"><span>Montées continues</span>${md.map((t) => `<span><b>${t.vam != null ? nf(t.vam) : "–"}</b> m/h <small>${tranche(t)} · ${t.n}</small></span>`).join("")}</div>`;
+
+  // Vitesse selon la durée
+  const ef = Object.entries(D.vitesse.meilleurs_efforts || {}).map(([d, v]) => ({ x: Number(d), y: v.kmh })).sort((a, b) => a.x - b.x);
+  const dlab = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${nf(s / 3600, s % 3600 ? 1 : 0)} h`);
+  const dsE = [{ label: "Meilleur effort", data: ef, borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 3 }];
+  if (D.vitesse.vc_kmh) dsE.push({ label: `Vitesse critique ${nf(D.vitesse.vc_kmh, 1)} km/h`, data: [{ x: 30, y: D.vitesse.vc_kmh }, { x: 5400, y: D.vitesse.vc_kmh }], borderColor: C.orange, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mx-efforts", {
+    type: "line", data: { datasets: dsE },
+    options: { scales: { x: { type: "logarithmic", min: 30, max: 5400, ticks: { autoSkip: false, maxRotation: 0, callback: (v) => ([30, 60, 300, 600, 1200, 3600].includes(v) ? dlab(v) : "") }, title: { display: true, text: "Durée" } }, y: { title: { display: true, text: "km/h" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => dlab(it[0].parsed.x), label: (it) => `${it.dataset.label} : ${nf(it.parsed.y, 1)} km/h · ${mmss(3600 / it.parsed.y)}/km` } } } },
+  });
+  const NOM_D = { 1000: "1 km", 5000: "5 km", 10000: "10 km", 15000: "15 km", 21097: "Semi", 30000: "30 km", 42195: "Marathon" };
+  const rg = D.vitesse.riegel || {};
+  $("#mx-records").innerHTML = `<table class="mx-table"><tr><th>Distance</th><th>Record</th><th>Riegel</th><th>Écart</th></tr>${Object.entries(D.vitesse.records_distance || {}).map(([L, r]) => {
+    const e = rg[L]?.ecart_pct;
+    return `<tr><td>${NOM_D[L] || L}</td><td>${hms(r.s)} <small>${esc(r.date)}</small></td><td>${rg[L] ? hms(rg[L].attendu_s) : "–"}</td><td style="color:${e == null ? "" : e > 15 ? C.doux : e < 0 ? C.vert : C.texte2}">${e == null ? "ancrage" : `${e > 0 ? "+" : ""}${nf(e, 1)} %`}</td></tr>`;
+  }).join("")}</table>`;
+
+  // Coût cardiaque
+  const P = D.physiologie;
+  graph("g-mx-fc", {
+    type: "line",
+    data: { datasets: [{ label: "FC médiane", data: (P.fc_par_vitesse || []).map((p) => ({ x: p.kmh, y: p.fc })), borderColor: C.fc, backgroundColor: C.fc, borderWidth: 2, pointRadius: 2 }] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "km/h" } }, y: { title: { display: true, text: "bpm" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => `${nf(it[0].parsed.x, 2)} km/h · ${mmss(3600 / it[0].parsed.x)}/km`, label: (it) => `${nf(it.parsed.y)} bpm (${P.fc_par_vitesse[it.dataIndex].n} séances)` } } } },
+  });
+  const zb = P.zones_karvonen_bpm || [], zh = P.heures_par_zone || [], tot = zh.reduce((a, b) => a + (b || 0), 0) || 1;
+  $("#mx-zones").innerHTML = `<div class="mx-ligne"><span>${P.fc_a_12kmh ? `<b>${P.fc_a_12kmh}</b> bpm à 12 km/h (${nf(P.reserve_cardiaque_a_12kmh_pct, 0)} % de réserve) · <b>${nf(P.cout_bpm_par_kmh, 1)}</b> bpm par km/h` : "Pas assez de données sur le plat"}</span></div>
+    <div class="mx-zbarre">${zh.map((h, i) => `<i style="flex:${Math.max(h || 0, tot * 0.01)};opacity:${0.3 + i * 0.17}"></i>`).join("")}</div>
+    <div class="mx-zones">${zh.map((h, i) => `<div><b>Z${i + 1}</b> <small>${zb[i]}${zb[i + 1] ? "–" + (zb[i + 1] - 1) : "+"} bpm<br>${nf(h, 1)} h · ${Math.round(((h || 0) / tot) * 100)} %</small></div>`).join("")}</div>`;
+
+  // Endurance et résilience
+  const E = D.endurance, R = D.resilience;
+  const kv = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  $("#mx-endu").innerHTML = `<div class="mx-kv">
+    ${kv(E.derive_allure_mediane_pct == null ? "–" : `${E.derive_allure_mediane_pct > 0 ? "+" : ""}${nf(E.derive_allure_mediane_pct, 1)} %`, `dérive d'allure (corrigée de la pente), dernier tiers vs premier, sur ${E.sorties_45min_plus} sorties de 45 min et plus`)}
+    ${kv(E.decouplage_fc_median_pct == null ? "–" : `${nf(E.decouplage_fc_median_pct, 1)} %`, "découplage allure/FC médian (négatif : le cœur dérive)")}
+    ${kv(`${Math.floor(E.plus_longue_min / 60)} h ${String(E.plus_longue_min % 60).padStart(2, "0")}`, "plus longue sortie sur 90 jours")}
+    ${kv(`${nf(R.km_4_semaines, 0)} km`, `sur 4 semaines, pour ${nf(R.km_habituel_4_semaines, 0)} km d'habitude (${nf(R.charge_vs_habitude_pct, 0)} %)`)}
+    ${kv(`${R.semaines_actives_sur_12}/12`, "semaines avec au moins une course")}
+    ${kv(R.sorties_hors_du_lot?.length || 0, R.sorties_hors_du_lot?.length ? "sorties plus longues de 10 % que la plus longue des 30 jours d'avant : " + R.sorties_hors_du_lot.map((x) => `${esc(x.date)} (${nf(x.km, 1)} km)`).join(", ") : "sortie nettement plus longue que d'habitude sur 4 semaines")}
+  </div>`;
+
+  rendreFatigue("#mx-fatigue", D.resistance_fatigue, { 0: "À frais", 3600: "Après 1 h", 5400: "Après 1 h 30" }, (v) => `${mmss(3600 / v)}/km`);
+
+  // Dernières sorties : indicateurs par séance
+  const L = m.dernieres_seances || [], pct = (x) => x == null ? "–" : `${x > 0 ? "+" : ""}${nf(x, 1)} %`;
+  $("#mx-seances").innerHTML = !L.length ? `<p class="muted petit">Aucune sortie enregistrée.</p>` : `<table class="mx-table">
+    <tr><th>Date</th><th>km</th><th>Durée</th><th>D+</th><th>Allure</th><th>GAP</th><th>Dérive</th><th>Découplage</th><th>Marche</th><th>Rendement</th><th>Météo</th></tr>
+    ${L.map((x) => `<tr><td>${esc(x.date)}</td><td>${nf(x.km, 1)}</td><td>${hms(x.duree_min * 60)}</td><td>${x.dplus_m == null ? "–" : nf(x.dplus_m)}</td><td>${x.allure_s_km ? mmss(x.allure_s_km) : "–"}</td><td>${x.gap_s_km ? mmss(x.gap_s_km) : "–"}</td><td>${pct(x.derive_pct)}</td><td>${pct(x.decouplage_pct)}</td><td>${x.marche_pct == null ? "–" : nf(x.marche_pct, 0) + " %"}</td><td>${x.rendement_m_battement == null ? "–" : nf(x.rendement_m_battement, 2) + " m"}</td><td>${x.meteo ? `${nf(x.meteo.temp_c, 0)} °C · ${nf(x.meteo.humidite_pct, 0)} % · ${nf(x.meteo.vent_kmh, 0)} km/h` : "–"}</td></tr>`).join("")}
+  </table>`;
+}
+
+// ============================================================
+// Pacing : plan de course depuis un GPX (calcul dans dashboard-data, _shared/pacing.ts)
+// ============================================================
+const PC = { plans: null, courses: [], ouvert: null, gpx: null, erreur: null };
+const lireHms = (t) => { const p = String(t || "").trim().split(":").map(Number); if (!p[0] && p.length < 2 || p.some(isNaN)) return null; return p.reduce((s, x) => s * 60 + x, 0) * (p.length === 2 ? 60 : 1); };
+const heureDe = (depart, s) => { const [h, m] = String(depart).slice(11, 16).split(":").map(Number); const t = (h * 3600 + m * 60 + s) % 86400; return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}`; };
+const ecartTxt = (x) => x == null ? "–" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${mmss(Math.abs(x))}`;
+const distM = (a, b) => { const R = 6371e3, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+async function pcApi(action) {
+  const r = await fetch(API, { method: "POST", headers: { "x-key": localStorage.getItem(CLE) || "", "content-type": "application/json" }, body: JSON.stringify({ pacing: action }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+  return j;
+}
+// GPX : trace (trkpt ou rtept) allégée à un point tous les 20 m, et waypoints placés sur la trace (ravitos)
+function lireGpxPacing(texte) {
+  const doc = new DOMParser().parseFromString(texte, "application/xml");
+  let pts = [...doc.querySelectorAll("trkpt")];
+  if (!pts.length) pts = [...doc.querySelectorAll("rtept")];
+  const brut = pts.map((p) => [Number(p.getAttribute("lat")), Number(p.getAttribute("lon")), Number(p.querySelector("ele")?.textContent)]);
+  if (brut.length < 10 || brut.some((p) => isNaN(p[2]))) throw new Error("trace sans altitude ou trop courte");
+  const points = [brut[0]], cumul = [0];
+  let d = 0;
+  for (let i = 1; i < brut.length; i++) { d += distM(brut[i - 1], brut[i]); if (d - cumul[cumul.length - 1] >= 20 || i === brut.length - 1) { points.push(brut[i]); cumul.push(d); } }
+  const ravitos = [...doc.querySelectorAll("wpt")].map((w) => {
+    const q = [Number(w.getAttribute("lat")), Number(w.getAttribute("lon"))];
+    let best = 0, dmin = Infinity;
+    points.forEach((p, i) => { const x = distM(p, q); if (x < dmin) { dmin = x; best = i; } });
+    return dmin < 300 ? { km: Math.round(cumul[best] / 100) / 10, nom: w.querySelector("name")?.textContent?.trim() || "" } : null;
+  }).filter((r) => r && r.km > 0.2 && r.km < d / 1000 - 0.2).sort((a, b) => a.km - b.km);
+  return { points, ravitos, km: d / 1000, nom: doc.querySelector("trk > name, metadata > name, rte > name")?.textContent?.trim() || "" };
+}
+function rendrePacing() {
+  const vue = $("#vue-pacing");
+  if (!vue || !vue.offsetParent) return;
+  if (PC.plans == null && !PC.charge) {
+    PC.charge = true;
+    pcApi({ action: "liste" }).then((d) => { PC.plans = d.plans; PC.courses = d.courses_recentes || []; PC.erreur = null; rendrePacing(); })
+      .catch((e) => { PC.plans = []; PC.erreur = String(e.message || e); rendrePacing(); }).finally(() => { PC.charge = false; });
+  }
+  const f = $("#pc-form");
+  if (!f.dataset.pret) {
+    f.dataset.pret = "1";
+    f.innerHTML = `<form id="f-pc" class="calc pc-form">
+      <label style="grid-column:1/-1">Type de course<select class="sel" name="type"><option value="course">Course à pied / trail</option><option value="xterra">XTERRA (natation, VTT, trail)</option></select></label>
+      <label style="grid-column:1/-1" class="pc-x">Trace GPX du VTT<input type="file" name="gpxv" accept=".gpx,application/gpx+xml,application/xml"></label>
+      <label style="grid-column:1/-1"><span id="pc-lab-gpx">Trace GPX</span><input type="file" name="gpx" accept=".gpx,application/gpx+xml,application/xml" required></label>
+      <label>Nom<input name="nom" placeholder="Trail des Pyrénées"></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label>Heure de départ<input name="heure" type="time" value="08:00"></label>
+      <label>Objectif (h:mm:ss)<input name="objectif" placeholder="vide = prédiction"></label>
+      <label>Arrêt par ravito (s)<input name="pause" inputmode="numeric" placeholder="auto"></label>
+      <label style="grid-column:1/-1"><span id="pc-lab-rav">Ravitos</span> : un par ligne, « km nom » (ceux du GPX sont repris)<textarea name="ravitos" rows="4" placeholder="12.5 Col du Tourmalet&#10;24 Barèges"></textarea></label>
+      <label style="grid-column:1/-1" class="pc-x">Ravitos VTT : un par ligne, « km nom »<textarea name="ravitosv" rows="3" placeholder="15 Ravito VTT"></textarea></label>
+      <label class="pc-x">Natation (m)<input name="nage" inputmode="numeric" value="1500"></label>
+      <label class="pc-x">CSS (min/100 m)<input name="css" value="${mmss(S.prof?.css_s_100m || 95)}"></label>
+      <label class="pc-x">T1 / T2 (s)<input name="trans" value="180 / 90"></label>
+      <label class="pc-x">Terrain VTT<select class="sel" name="terrain"><option value="roulant">Roulant</option><option value="mixte" selected>Mixte</option><option value="technique">Technique</option></select></label>
+      <label class="pc-x">Puissance VTT (W)<input name="watts" inputmode="numeric" placeholder="auto (PC et durée)"></label>
+      <label class="pc-x">Fatigue du trail (%)<input name="fatigue" inputmode="numeric" placeholder="auto (matrice)"></label>
+      <div class="seuils-btns" style="grid-column:1/-1"><button class="btn btn-noir-simple" type="submit">Calculer le plan</button><span class="muted petit" id="pc-etat"></span></div>
+    </form>`;
+    const F = $("#f-pc");
+    const typeX = () => F.type.value === "xterra";
+    const majType = () => {
+      $$("#f-pc .pc-x").forEach((x) => (x.hidden = !typeX()));
+      $("#pc-lab-gpx").textContent = typeX() ? "Trace GPX du trail" : "Trace GPX";
+      $("#pc-lab-rav").textContent = typeX() ? "Ravitos du trail" : "Ravitos";
+      F.objectif.closest("label").hidden = typeX();
+    };
+    F.type.addEventListener("change", majType); majType();
+    F.gpxv.addEventListener("change", async () => {
+      try {
+        PC.gpxv = lireGpxPacing(await F.gpxv.files[0].text());
+        if (!F.nom.value) F.nom.value = PC.gpxv.nom;
+        if (!F.ravitosv.value) F.ravitosv.value = PC.gpxv.ravitos.map((r) => `${r.km} ${r.nom}`).join("\n");
+        $("#pc-etat").textContent = `VTT : ${nf(PC.gpxv.km, 1)} km, ${PC.gpxv.ravitos.length} ravito(s) dans le GPX`;
+      } catch (e) { PC.gpxv = null; $("#pc-etat").textContent = "GPX VTT illisible : " + e.message; }
+    });
+    F.gpx.addEventListener("change", async () => {
+      try {
+        PC.gpx = lireGpxPacing(await F.gpx.files[0].text());
+        if (!F.nom.value) F.nom.value = PC.gpx.nom;
+        if (!F.ravitos.value) F.ravitos.value = PC.gpx.ravitos.map((r) => `${r.km} ${r.nom}`).join("\n");
+        $("#pc-etat").textContent = `${nf(PC.gpx.km, 1)} km, ${PC.gpx.points.length} points, ${PC.gpx.ravitos.length} ravito(s) trouvés dans le GPX`;
+      } catch (e) { PC.gpx = null; $("#pc-etat").textContent = "GPX illisible : " + e.message; }
+    });
+    F.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!PC.gpx) { $("#pc-etat").textContent = "Choisis d'abord un fichier GPX lisible."; return; }
+      const lireRav = (t) => t.split("\n").map((l) => l.trim().match(/^([\d.,]+)\s*(.*)$/)).filter(Boolean).map((m) => ({ km: Number(m[1].replace(",", ".")), nom: m[2] }));
+      const ravitos = lireRav(F.ravitos.value);
+      if (typeX() && !PC.gpxv) { $("#pc-etat").textContent = "Choisis aussi le GPX du VTT."; return; }
+      $("#pc-etat").textContent = "Calcul en cours…";
+      try {
+        const [t1, t2] = F.trans.value.split("/").map((x) => Number(x.trim()));
+        const p = typeX() ? await pcApi({ action: "creer_xterra", nom: F.nom.value, date: F.date.value, heure: F.heure.value,
+          points_velo: PC.gpxv.points, ravitos_velo: lireRav(F.ravitosv.value), points_course: PC.gpx.points, ravitos_course: ravitos,
+          natation_m: Number(F.nage.value), css_s_100m: lireHms("0:" + F.css.value), t1_s: t1, t2_s: t2, terrain_velo: F.terrain.value,
+          puissance_velo_w: F.watts.value === "" ? null : Number(F.watts.value), fatigue_course: F.fatigue.value === "" ? null : Number(F.fatigue.value) / 100,
+          ftp_w: S.prof?.ftp, poids_kg: S.prof?.poids, pause_ravito_s: F.pause.value === "" ? null : Number(F.pause.value) })
+        : await pcApi({ action: "creer", nom: F.nom.value, date: F.date.value, heure: F.heure.value, points: PC.gpx.points, ravitos, objectif_s: lireHms(F.objectif.value), pause_ravito_s: F.pause.value === "" ? null : Number(F.pause.value) });
+        PC.ouvert = p; PC.plans = null; $("#pc-etat").textContent = "Plan calculé."; rendrePacing();
+      } catch (err) { $("#pc-etat").textContent = "Erreur : " + err.message; }
+    });
+  }
+  // Liste
+  $("#pc-liste").innerHTML = PC.erreur ? `<p class="muted petit">Pacing indisponible (${esc(PC.erreur)}).</p>`
+    : PC.plans == null ? `<p class="muted petit">Chargement…</p>`
+    : !PC.plans.length ? `<p class="muted petit">Aucun plan pour l'instant : importe le GPX de ta prochaine course.</p>`
+    : `<table class="mx-table">${PC.plans.map((p) => `<tr class="pc-ligne" data-pc="${p.id}"><td><b>${esc(p.nom)}</b><br><small>${esc(p.date_course)} · ${nf(p.plan?.distance_km, 1)} km · ${nf(p.plan?.dplus_m)} m D+</small></td><td>${hms(p.plan?.temps_total_s)}</td><td>${p.debrief ? `<small>débrief ${p.debrief.temps_reel_s != null ? hms(p.debrief.temps_reel_s) : "partiel"}</small>` : ""}</td></tr>`).join("")}</table>`;
+  $$("#pc-liste [data-pc]").forEach((tr) => tr.onclick = async () => { try { PC.ouvert = await pcApi({ action: "lire", id: Number(tr.dataset.pc) }); rendrePacing(); $("#pc-plan").scrollIntoView({ behavior: "smooth" }); } catch (e) { alert(e.message); } });
+  rendrePlanPacing();
+}
+const decaler = (depart, s) => `${String(depart).slice(0, 10)}T${heureDe(depart, s)}`;
+function rendreXterra(el, o) {
+  const X = o.plan, V = X.velo, kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const ETAPE_C = { Natation: C.ctl, T1: C.doux, VTT: C.orange, T2: C.doux, Trail: C.vert };
+  el.innerHTML = `
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>${esc(o.nom)} · ${esc(o.date_course)} à ${esc(String(o.depart).slice(11, 16))}</h3>
+      <div class="pc-actions"><button class="btn" id="pc-print">Imprimer / PDF</button><button class="btn" id="pc-suppr">Supprimer</button></div></div>
+      <div class="mx-kv">${kpi(hms(X.temps_total_s), `temps prévu · arrivée vers ${heureDe(o.depart, X.temps_total_s)}`)}${kpi(`${nf(X.distance_km, 1)} km`, `${nf(X.dplus_m)} m D+ au total`)}
+        ${kpi(`${X.totaux_nutrition.glucides_g} g`, "glucides (VTT et trail)")}${kpi(`${nf(X.totaux_nutrition.eau_ml / 1000, 1)} L`, `eau · ${nf(X.totaux_nutrition.sodium_mg)} mg de sodium`)}</div>
+      <div class="pc-frise">${X.etapes.map((e) => `<i style="flex:${e.duree_s};background:${ETAPE_C[e.etape]}" title="${e.etape} ${hms(e.duree_s)}"></i>`).join("")}</div>
+      <table class="mx-table"><tr><th>Étape</th><th>Distance</th><th>D+</th><th>Durée</th><th>Départ</th><th>Fin</th></tr>
+        ${X.etapes.map((e) => `<tr><td><b>${e.etape}</b></td><td>${e.distance_km != null ? nf(e.distance_km, 1) + " km" : ""}</td><td>${e.dplus_m != null ? nf(e.dplus_m) + " m" : ""}</td><td>${hms(e.duree_s)}</td><td>${heureDe(o.depart, e.debut_s)}</td><td>${heureDe(o.depart, e.debut_s + e.duree_s)}</td></tr>`).join("")}</table>
+      <p class="muted petit">Natation à ${mmss(X.natation.allure_s_100m)}/100 m (CSS ${mmss(X.natation.css_s_100m)} + eau libre). VTT à <b>${V.puissance_cible_w} W</b> sur le plat et en montée (${V.part_de_la_pc_pct} % de ta PC de ${V.pc_w} W, ${esc(o.options?.source_pc || "")}), terrain ${esc(V.terrain)}, ${V.travail_kj} kJ. Trail ralenti de ${nf((1 - X.course.fatigue_appliquee) * 100, 0)} % par la fatigue du vélo (${hms(X.course.temps_a_frais_s)} à frais). Météo : ${esc(o.options?.meteo || "—")}.</p>
+    </div>
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>VTT · ${nf(V.km.length)} km à ${nf(V.vitesse_moyenne_kmh, 1)} km/h</h3></div>
+      <div class="g" style="height:260px"><canvas id="g-pcv"></canvas></div>
+      <div class="defile"><table class="mx-table"><tr><th>Tronçon</th><th>km</th><th>Durée</th><th>Heure</th><th>Glucides</th><th>Eau</th><th>Sodium</th></tr>
+        ${V.sections.map((x) => `<tr><td>${esc(x.de)} → <b>${esc(x.vers)}</b></td><td>${nf(x.km_de, 1)}–${nf(x.km_a, 1)}</td><td>${hms(x.duree_s)}</td><td>${heureDe(o.depart, x.heure_course_s)}</td><td>${x.glucides_g} g</td><td>${x.eau_ml} ml</td><td>${x.sodium_mg} mg</td></tr>`).join("")}</table></div>
+      <details style="margin-top:10px"><summary class="muted petit">Kilomètre par kilomètre</summary><div class="defile"><table class="mx-table"><tr><th>km</th><th>Pente</th><th>D+ / D−</th><th>Vitesse</th><th>Watts</th><th>Heure</th><th>°C</th></tr>
+        ${V.km.map((k) => `<tr><td>${k.km}</td><td>${nf(k.pente_pct, 1)} %</td><td>+${k.dplus_m} / −${k.dmoins_m}</td><td>${nf(k.vitesse_kmh, 1)} km/h</td><td>${k.puissance_w} W</td><td>${heureDe(o.depart, k.heure_course_s)}</td><td>${k.temperature_c == null ? "–" : nf(k.temperature_c)}</td></tr>`).join("")}</table></div></details>
+    </div>
+    <div id="pc-trail"></div>`;
+  graph("g-pcv", {
+    type: "line",
+    data: { datasets: [
+      { label: "Altitude", data: V.profil.map(([x, z]) => ({ x, y: z })), borderColor: C.doux, backgroundColor: "rgba(138,143,152,0.15)", fill: true, borderWidth: 1.5, pointRadius: 0, yAxisID: "y" },
+      { label: "Vitesse", data: V.km.map((k) => ({ x: k.km - 0.5, y: k.vitesse_kmh })), borderColor: C.orange, backgroundColor: C.orange, stepped: "middle", borderWidth: 2, pointRadius: 0, yAxisID: "y1" },
+    ] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "km" } }, y: { title: { display: true, text: "m" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "km/h" } } } },
+  });
+  // Trail : rendu du plan coureur, heures décalées au départ du trail
+  const trail = X.etapes[4];
+  rendrePlanPacing($("#pc-trail"), { ...o, nom: "Trail", depart: decaler(o.depart, trail.debut_s), plan: { ...X.course, objectif_s: null, prediction_s: X.course.temps_total_s } }, true);
+  // Les boutons du plan sont ceux de l'en-tête XTERRA : on masque ceux du trail et on relie la suppression au bon nom
+  $$("#pc-trail .carte-titre .pc-actions").forEach((x) => (x.hidden = true));
+  $("#pc-suppr").onclick = async () => { if (!confirm(`Supprimer le plan « ${o.nom} » ?`)) return; try { await pcApi({ action: "supprimer", id: o.id }); PC.ouvert = null; PC.plans = null; rendrePacing(); } catch (e) { alert(e.message); } };
+}
+function rendrePlanPacing(el = $("#pc-plan"), o = PC.ouvert, dansXterra = false) {
+  if (!o) { el.innerHTML = ""; return; }
+  if (o.plan?.type === "xterra" && !dansXterra) return rendreXterra(el, o);
+  const P = o.plan, D = o.debrief;
+  const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  el.innerHTML = `
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>${esc(o.nom)} · ${esc(o.date_course)} à ${esc(String(o.depart).slice(11, 16))}</h3>
+      <div class="pc-actions"><button class="btn" id="pc-print">Imprimer / PDF</button><button class="btn" id="pc-suppr">Supprimer</button></div></div>
+      <div class="mx-kv">${kpi(hms(P.temps_total_s), `temps visé${P.objectif_s ? " (objectif)" : ` (prédiction ${hms(P.prediction_s)})`}`)}${kpi(hms(P.temps_mouvement_s), `en mouvement · ${hms(P.temps_pause_s)} d'arrêts`)}
+        ${kpi(`${nf(P.distance_km, 1)} km`, `${nf(P.dplus_m)} m D+ · ${nf(P.dmoins_m)} m D−`)}${kpi(`${mmss(P.allure_moyenne_s_km)}/km`, `allure moyenne · ${mmss(P.allure_plat_s_km)}/km sur le plat`)}
+        ${kpi(`${P.totaux_nutrition.glucides_g} g`, `glucides (${P.glucides_g_h} g/h)`)}${kpi(`${nf(P.totaux_nutrition.eau_ml / 1000, 1)} L`, `eau · ${nf(P.totaux_nutrition.sodium_mg)} mg de sodium`)}</div>
+      ${P.objectif_atteignable === false ? `<p class="petit" style="color:${C.rouge}">Objectif hors d'atteinte : même au rythme de ton record sur le plat, la matrice prévoit ${hms(P.temps_total_s)}.</p>` : ""}
+      <p class="muted petit">Météo : ${esc(o.options?.meteo || "—")}. Allure à effort constant (coût de Minetti), plafonnée par ta VAM et ta VDM mesurées à chaque pente.</p>
+      <div class="g" style="height:280px"><canvas id="g-pc"></canvas></div>
+    </div>
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>Ravitos et nutrition</h3></div><div class="defile"><table class="mx-table">
+      <tr><th>Tronçon</th><th>km</th><th>D+ / D−</th><th>Durée</th><th>Arrivée</th><th>Heure</th><th>Glucides</th><th>Eau</th><th>Sodium</th>${D ? "<th>Réel</th>" : ""}</tr>
+      ${P.sections.map((x) => `<tr><td>${esc(x.de)} → <b>${esc(x.vers)}</b></td><td>${nf(x.km_de, 1)}–${nf(x.km_a, 1)}</td><td>+${x.dplus_m} / −${x.dmoins_m}</td><td>${hms(x.duree_s)}</td><td>${hms(x.arrivee_s)}</td><td>${heureDe(o.depart, x.arrivee_s)}</td><td>${x.glucides_g} g</td><td>${x.eau_ml} ml</td><td>${x.sodium_mg} mg</td>${D ? `<td>${(() => { const k = D.km.find((y) => y.km === Math.max(1, Math.ceil(x.km_a))); return ecartTxt(k?.cumul_ecart_s); })()}</td>` : ""}</tr>`).join("")}
+    </table></div></div>
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>Débrief</h3></div><div id="pc-debrief"></div></div>
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>Kilomètre par kilomètre</h3></div><div class="defile"><table class="mx-table">
+      <tr><th>km</th><th>Pente</th><th>D+ / D−</th><th>Allure</th><th>Cumul</th><th>Heure</th><th>°C</th>${D ? "<th>Réel</th><th>Écart</th>" : ""}</tr>
+      ${P.km.map((k, i) => { const r = D?.km?.[i]; return `<tr><td>${k.km}</td><td>${nf(k.pente_pct, 1)} %</td><td>+${k.dplus_m} / −${k.dmoins_m}</td><td>${mmss(k.allure_s_km)}</td><td>${hms(k.cumul_s)}</td><td>${heureDe(o.depart, k.cumul_s)}</td><td>${k.temperature_c == null ? "–" : nf(k.temperature_c)}</td>${D ? `<td>${r?.reel_s == null ? "–" : mmss(r.reel_s)}</td><td style="color:${r?.ecart_s == null ? "" : r.ecart_s > 0 ? C.rouge : C.vert}">${ecartTxt(r?.ecart_s)}</td>` : ""}</tr>`; }).join("")}
+    </table></div></div>`;
+  // Profil et allure
+  graph("g-pc", {
+    type: "line",
+    data: { datasets: [
+      { label: "Altitude", data: P.profil.map(([x, z]) => ({ x, y: z })), borderColor: C.doux, backgroundColor: "rgba(138,143,152,0.15)", fill: true, borderWidth: 1.5, pointRadius: 0, yAxisID: "y" },
+      { label: "Allure prévue", data: P.km.map((k) => ({ x: k.km - 0.5, y: k.allure_s_km / 60 })), borderColor: C.ctl, backgroundColor: C.ctl, stepped: "middle", borderWidth: 2, pointRadius: 0, yAxisID: "y1" },
+      ...(D ? [{ label: "Allure réelle", data: D.km.filter((k) => k.reel_s != null).map((k) => ({ x: k.km - 0.5, y: (k.reel_s / (P.km[k.km - 1].distance_m / 1000)) / 60 })), borderColor: C.orange, backgroundColor: C.orange, stepped: "middle", borderWidth: 2, pointRadius: 0, yAxisID: "y1" }] : []),
+    ] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "km" } }, y: { title: { display: true, text: "m" } }, y1: { position: "right", reverse: true, grid: { drawOnChartArea: false }, ticks: { callback: (v) => mmss(v * 60) }, title: { display: true, text: "min/km" } } },
+      plugins: { tooltip: { callbacks: { label: (it) => it.dataset.yAxisID === "y1" ? `${it.dataset.label} : ${mmss(it.parsed.y * 60)}/km` : `Altitude : ${nf(it.parsed.y)} m` } } } },
+  });
+  // Débrief
+  const opts = PC.courses.map((c) => `<option value="${c.id}">${esc(c.date)} · ${nf(Number(c.distance_m) / 1000, 1)} km · ${nf(Number(c.dplus_m))} m D+ · ${hms(c.duree_s)}</option>`).join("");
+  $("#pc-debrief").innerHTML = (D ? `<div class="mx-kv">
+      ${kpi(D.temps_reel_s == null ? "–" : hms(D.temps_reel_s), `réalisé pour ${hms(D.temps_prevu_s)} prévu`)}
+      ${kpi(ecartTxt(D.ecart_1re_moitie_s), "écart sur la 1re moitié")}
+      ${kpi(ecartTxt(D.ecart_2e_moitie_s), "écart sur la 2e moitié")}
+      ${Object.entries(D.par_terrain).map(([t, b]) => kpi(`${b.ecart_pct > 0 ? "+" : b.ecart_pct < 0 ? "−" : ""}${nf(Math.abs(b.ecart_pct), 1)} %`, `en ${t} (${hms(b.reel_s)} pour ${hms(b.prevu_s)})`)).join("")}
+    </div><p class="muted petit">Positif : plus lent que prévu. Là où l'écart grandit, c'est là que tu as lâché ; s'il fond en 2e moitié, le départ était prudent.</p>` : `<p class="muted petit">Après la course, rattache ta trace Strava pour comparer le prévu au réalisé.</p>`)
+    + `<div class="seuils-btns pc-actions"><select class="sel" id="pc-course" style="max-width:420px">${opts || "<option value=''>Aucune course récente</option>"}</select><button class="btn" id="pc-deb">${D ? "Refaire le débrief" : "Faire le débrief"}</button><span class="muted petit" id="pc-deb-etat"></span></div>`;
+  $("#pc-deb").onclick = async () => {
+    const id = Number($("#pc-course").value); if (!id) return;
+    $("#pc-deb-etat").textContent = "Lecture de la trace Strava…";
+    try { PC.ouvert = await pcApi({ action: "debrief", id: o.id, activite_id: id }); PC.plans = null; rendrePacing(); } catch (e) { $("#pc-deb-etat").textContent = "Erreur : " + e.message; }
+  };
+  $("#pc-print").onclick = () => window.print();
+  $("#pc-suppr").onclick = async () => { if (!confirm(`Supprimer le plan « ${o.nom} » ?`)) return; try { await pcApi({ action: "supprimer", id: o.id }); PC.ouvert = null; PC.plans = null; rendrePacing(); } catch (e) { alert(e.message); } };
+}
+
+// Résistance à la fatigue (matrices course et vélo) : meilleurs 5 et 20 min à frais puis après chaque seuil
+function rendreFatigue(el, R, noms, fmt) {
+  const P = R?.par_seuil || {}, seuils = Object.keys(noms).filter((k) => P[k]);
+  $(el).innerHTML = !seuils.length ? `<p class="muted petit">Pas encore de sortie assez longue.</p>` : `<table class="mx-table"><tr><th></th><th>5 min</th><th>20 min</th></tr>
+    ${Object.keys(noms).map((k) => `<tr><td>${noms[k]}</td>${["300", "1200"].map((d) => { const c = P[k]?.[d]; return `<td>${c ? `<b>${fmt(c.valeur)}</b>${k !== "0" && c.pct_du_frais != null ? ` <small style="color:${c.pct_du_frais >= 95 ? C.vert : c.pct_du_frais >= 88 ? C.texte2 : C.rouge}">${nf(c.pct_du_frais, 0)} %</small>` : ""}` : "–"}</td>`; }).join("")}</tr>`).join("")}</table>`;
+}
+
+// ============================================================
+// Matrice cycliste (calcul dans dashboard-data, _shared/matrice_velo.ts)
+// ============================================================
+const MV_NOMS = { endurance: "Endurance", montee: "Montée", descente: "Descente", puissance: "Puissance", resilience: "Résilience", physiologie: "Physiologie" };
+const SPORT_VELO = { Ride: "Route", MountainBikeRide: "VTT", GravelRide: "Gravel", VirtualRide: "Home trainer" };
+function rendreMatriceVelo() {
+  const sec = $('.sous-vue[data-sv="matvelo"]');
+  if (!sec || sec.hidden) return;
+  if (!S.mvAt || Date.now() - S.mvAt > 10 * 60000) {
+    S.mvAt = Date.now();
+    fetch(API + "?vue=matrice_velo", { headers: { "x-key": localStorage.getItem(CLE) || "" }, cache: "no-store" })
+      .then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.error || "HTTP " + r.status)))))
+      .then((m) => { S.mv = m; rendreMatriceVelo(); })
+      .catch((e) => { S.mv = { erreur: String(e.message || e) }; rendreMatriceVelo(); });
+  }
+  const m = S.mv;
+  if (!m) { $("#mv-tete").innerHTML = `<p class="muted petit">Chargement…</p>`; return; }
+  if (m.erreur) { $("#mv-tete").innerHTML = `<p class="muted petit">Matrice vélo indisponible (${esc(m.erreur)}).</p>`; return; }
+  const D = m.details, cles = Object.keys(MV_NOMS);
+  $("#mv-date").textContent = `${m.donnees.sorties_90j} sorties sur 90 j · ${m.donnees.sorties_365j} sur l'année`;
+  const avant = m.il_y_a_6_mois?.note_globale;
+  $("#mv-tete").innerHTML = m.note_globale == null ? `<p class="muted petit">Pas encore de sortie vélo dans la matrice.</p>` : `<div class="mx-global"><b>${nf(m.note_globale, 0)}</b><span>/100</span><strong>${esc(m.profil)}</strong>${avant != null ? `<small>il y a 6 mois : ${nf(avant, 0)}</small>` : ""}</div>`;
+  const sign = (x) => (x == null ? "" : `${x > 0 ? "+" : ""}${nf(x, 0)} pt vs ta moyenne`);
+  $("#mv-leg").innerHTML = cles.map((k) => `<div><b>${m.notes[k] == null ? "–" : nf(m.notes[k], 1)}</b><span>${MV_NOMS[k]}</span><small>${sign(m.ecart_a_ta_moyenne[k])}</small></div>`).join("");
+  const ds = [{ label: "Aujourd'hui", data: cles.map((k) => m.notes[k] ?? 0), backgroundColor: "rgba(59,108,240,0.18)", borderColor: C.ctl, borderWidth: 2, pointBackgroundColor: C.ctl }];
+  if (m.il_y_a_6_mois?.notes) ds.push({ label: "Il y a 6 mois", data: cles.map((k) => m.il_y_a_6_mois.notes[k] ?? 0), backgroundColor: "transparent", borderColor: C.doux, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mv-radar", { type: "radar", data: { labels: cles.map((k) => MV_NOMS[k]), datasets: ds }, options: { interaction: { mode: "nearest" }, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, pointLabels: { font: { size: MOBILE ? 9 : 11 } }, grid: { color: C.ligne }, angleLines: { color: C.ligne } } } } });
+
+  // Pentes
+  const pts = (o) => Object.entries(o || {}).map(([k, v]) => ({ x: Number(k) + 1, ...v })).sort((a, b) => a.x - b.x);
+  const up = pts(D.montee.vam_par_pente).filter((p) => p.x >= 2), down = pts(D.descente.vdm_par_pente).filter((p) => p.x <= -2);
+  const serie = (a, cle) => a.map((p) => ({ x: p.x, y: p[cle] }));
+  graph("g-mv-pente", {
+    type: "line",
+    data: { datasets: [
+      { label: "_p75 montée", data: serie(up, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(224,72,62,0.12)", fill: "+1" },
+      { label: "VAM (montée)", data: serie(up, "med"), borderColor: C.rouge, backgroundColor: C.rouge, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 montée", data: serie(up, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+      { label: "_p75 descente", data: serie(down, "p75"), borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(59,108,240,0.12)", fill: "+1" },
+      { label: "VDM (descente)", data: serie(down, "med"), borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 2 },
+      { label: "_p25 descente", data: serie(down, "p25"), borderWidth: 0, pointRadius: 0, fill: false },
+    ] },
+    options: { interaction: { mode: "nearest", intersect: false }, scales: { x: { type: "linear", title: { display: true, text: "Pente (%)" } }, y: { min: 0, title: { display: true, text: "m/h" } } },
+      plugins: { tooltip: { filter: (it) => !String(it.dataset.label).startsWith("_"), callbacks: { label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} m/h (${[...up, ...down].find((p) => p.x === it.parsed.x)?.n ?? "?"} sorties)` } } } },
+  });
+  const md = D.montee.vam_par_duree_de_montee || [];
+  const tranche = (t) => (t.a_s == null ? `> ${t.de_s / 60} min` : t.de_s ? `${t.de_s / 60}–${t.a_s / 60} min` : `< ${t.a_s / 60} min`);
+  $("#mv-montees").innerHTML = `<div class="mx-ligne"><span>Montées continues</span>${md.map((t) => `<span><b>${t.vam != null ? nf(t.vam) : "–"}</b> m/h${t.watts ? ` · ${t.watts} W` : ""} <small>${tranche(t)} · ${t.n}</small></span>`).join("")}</div>`;
+
+  // Courbe de puissance
+  const P = D.puissance, kg = P.poids_kg;
+  const cb = Object.entries(P.courbe || {}).map(([d, v]) => ({ x: Number(d), y: v.w, wkg: v.wkg })).sort((a, b) => a.x - b.x);
+  const dlab = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${nf(s / 3600, s % 3600 ? 1 : 0)} h`);
+  const dsP = [{ label: "Meilleure puissance", data: cb, borderColor: C.ctl, backgroundColor: C.ctl, borderWidth: 2, pointRadius: 3 }];
+  if (P.pc_w) dsP.push({ label: `PC ${P.pc_w} W`, data: [{ x: 5, y: P.pc_w }, { x: 7200, y: P.pc_w }], borderColor: C.orange, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 });
+  graph("g-mv-puissance", {
+    type: "line", data: { datasets: dsP },
+    options: { scales: { x: { type: "logarithmic", min: 5, max: 7200, ticks: { autoSkip: false, maxRotation: 0, callback: (v) => ([5, 30, 60, 300, 1200, 3600].includes(v) ? dlab(v) : "") }, title: { display: true, text: "Durée" } }, y: { title: { display: true, text: "W" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => dlab(it[0].parsed.x), label: (it) => `${it.dataset.label} : ${nf(it.parsed.y)} W${kg ? ` · ${nf(it.parsed.y / kg, 2)} W/kg` : ""}` } } } },
+  });
+  const cle = [5, 60, 300, 1200, 3600].filter((d) => P.courbe?.[d]);
+  $("#mv-pc").innerHTML = `<div class="mx-kv">${P.pc_w ? `<div><b>${P.pc_w} W</b><span>puissance critique${P.pc_wkg ? ` · ${nf(P.pc_wkg, 2)} W/kg` : ""}</span></div><div><b>${nf(P.w_prime_kj, 1)} kJ</b><span>W′ (réserve au-dessus de la PC)</span></div>` : `<div><b>–</b><span>pas assez d'efforts de 3 à 20 min pour la PC</span></div>`}
+    ${cle.map((d) => `<div><b>${P.courbe[d].w} W</b><span>${dlab(d)}${P.courbe[d].wkg ? ` · ${nf(P.courbe[d].wkg, 2)} W/kg` : ""}</span></div>`).join("")}</div>`;
+
+  // FC par puissance et zones
+  const Ph = D.physiologie;
+  graph("g-mv-fc", {
+    type: "line",
+    data: { datasets: [{ label: "FC médiane", data: (Ph.fc_par_puissance || []).map((p) => ({ x: p.w, y: p.fc })), borderColor: C.fc, backgroundColor: C.fc, borderWidth: 2, pointRadius: 2 }] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "W" } }, y: { title: { display: true, text: "bpm" } } },
+      plugins: { tooltip: { callbacks: { title: (it) => `${nf(it[0].parsed.x)} W`, label: (it) => `${nf(it.parsed.y)} bpm (${Ph.fc_par_puissance[it.dataIndex].n} sorties)` } } } },
+  });
+  const zb = Ph.zones_karvonen_bpm || [], zh = Ph.heures_par_zone || [], tot = zh.reduce((a, b) => a + (b || 0), 0) || 1;
+  $("#mv-zones").innerHTML = `<div class="mx-ligne"><span>${Ph.fc_a_puissance_ref ? `<b>${Ph.fc_a_puissance_ref}</b> bpm à ${Ph.puissance_ref_w} W (${nf(Ph.reserve_cardiaque_pct, 0)} % de réserve) · <b>${nf(Ph.cout_bpm_par_10w, 1)}</b> bpm par 10 W` : "Pas assez de données FC et puissance"}</span></div>
+    <div class="mx-zbarre">${zh.map((h, i) => `<i style="flex:${Math.max(h || 0, tot * 0.01)};opacity:${0.3 + i * 0.17}"></i>`).join("")}</div>
+    <div class="mx-zones">${zh.map((h, i) => `<div><b>Z${i + 1}</b> <small>${zb[i]}${zb[i + 1] ? "–" + (zb[i + 1] - 1) : "+"} bpm<br>${nf(h, 1)} h · ${Math.round(((h || 0) / tot) * 100)} %</small></div>`).join("")}</div>`;
+
+  // Endurance et résilience
+  const E = D.endurance, R = D.resilience, kv = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  $("#mv-endu").innerHTML = `<div class="mx-kv">
+    ${kv(E.decouplage_median_pct == null ? "–" : `${nf(E.decouplage_median_pct, 1)} %`, `découplage watts/FC médian sur ${E.sorties_1h_plus} sorties d'1 h et plus (sous −5 % : le cœur dérive)`)}
+    ${kv(`${Math.floor(E.plus_longue_min / 60)} h ${String(E.plus_longue_min % 60).padStart(2, "0")}`, "plus longue sortie")}
+    ${kv(`${nf(R.h_4_semaines, 1)} h`, `sur 4 semaines, pour ${nf(R.h_habituel_4_semaines, 1)} h d'habitude (${R.charge_vs_habitude_pct == null ? "–" : nf(R.charge_vs_habitude_pct, 0) + " %"})`)}
+    ${kv(`${R.semaines_actives_sur_12}/12`, "semaines avec au moins une sortie")}
+  </div>`;
+
+  rendreFatigue("#mv-fatigue", D.resistance_fatigue, { 0: "À frais", 1500: "Après 1 500 kJ", 2500: "Après 2 500 kJ" }, (w) => `${w} W${kg ? ` · ${nf(w / kg, 2)} W/kg` : ""}`);
+
+  // Dernières sorties
+  const L = m.dernieres_seances || [], v = (x, f) => (x == null ? "–" : f(x));
+  $("#mv-seances").innerHTML = !L.length ? `<p class="muted petit">Aucune sortie enregistrée.</p>` : `<table class="mx-table">
+    <tr><th>Date</th><th>Type</th><th>km</th><th>Durée</th><th>D+</th><th>km/h</th><th>Moy.</th><th>NP</th><th>IF</th><th>TSS</th><th>Découplage</th><th>Travail</th><th>Météo</th></tr>
+    ${L.map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(SPORT_VELO[x.sport] || x.sport || "")}</td><td>${nf(x.km, 1)}</td><td>${hms(x.duree_min * 60)}</td><td>${v(x.dplus_m, nf)}</td><td>${v(x.vitesse_kmh, (y) => nf(y, 1))}</td><td>${v(x.puissance_moy_w, (y) => y + " W")}</td><td>${v(x.np_w, (y) => y + " W")}</td><td>${v(x.if, (y) => nf(y, 2))}</td><td>${v(x.tss, nf)}</td><td>${v(x.decouplage_pct, (y) => `${y > 0 ? "+" : ""}${nf(y, 1)} %`)}</td><td>${v(x.travail_kj, (y) => y + " kJ")}</td><td>${x.meteo ? `${nf(x.meteo.temp_c, 0)} °C · ${nf(x.meteo.vent_kmh, 0)} km/h` : "–"}</td></tr>`).join("")}
+  </table>`;
+}
+
 const RENDUS = [rendreEntete, rendreKpis, rendreDecision, rendreReadiness, rendreDrapeau, rendreEquilibre, rendreRepas, rendreZones, rendreJournal,
   rendreGlissant, rendrePmc, rendreVolume, rendreAllure, rendreEfficacite, rendreRepartition, rendreZonesRep, rendrePuissance,
   rendreBienEtre, rendreDeuxHrv, rendrePoids, rendreCourse, rendreArc, rendrePlan,
-  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode];
+  rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode, rendreMatrice, rendreMatriceVelo, rendrePacing];
 
 function toutRendre() {
   if (!S.d) return;

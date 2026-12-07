@@ -472,6 +472,8 @@ a.btn { text-decoration: none; color: inherit; }
 .pc-form textarea { font: 500 14px var(--mono); border: 1px solid var(--ligne); border-radius: 6px; padding: 10px 12px; background: var(--surface); color: var(--encre); width: 100%; resize: vertical; }
 .pc-form input[type=file] { font-size: 13px; }
 .pc-ligne { cursor: pointer; }
+.pc-frise { display: flex; height: 12px; border-radius: 4px; overflow: hidden; margin: 14px 0 10px; }
+.pc-frise i { display: block; min-width: 3px; }
 .pc-ligne:hover td { background: var(--clair); }
 .pc-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 @media print {
@@ -948,6 +950,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
           <div class="carte"><div class="carte-titre"><h3>Que coûte ton allure ?</h3></div><div class="g" style="height:280px"><canvas id="g-mx-fc"></canvas></div><div id="mx-zones"></div><p class="note">FC médiane par tranche de 0,5 km/h, sur le plat, sans la marche ni les 3 premières minutes. Zones de Karvonen calculées avec ta FC de repos (médiane des 30 dernières nuits) et ta FC max.</p></div>
         </div>
         <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mx-endu"></div></div>
+        <div class="carte"><div class="carte-titre"><h3>Résistance à la fatigue</h3></div><div id="mx-fatigue"></div><p class="note">Meilleure allure de l'année (corrigée de la pente) sur 5 et 20 min, à frais et après 1 h ou 1 h 30 de course dans la même sortie. Le % compare au meilleur à frais : plus il reste haut, mieux tu tiens en fin de course.</p></div>
         <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mx-seances"></div><p class="note">GAP : allure corrigée de la pente (coût de Minetti). Dérive : allure du dernier tiers vs premier. Découplage : rapport allure/FC entre les deux moitiés. Rendement : mètres parcourus par battement de cœur. Météo réelle au départ (Open-Meteo).</p></div>
       </section>
 
@@ -961,6 +964,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
           <div class="carte"><div class="carte-titre"><h3>Que coûtent tes watts ?</h3></div><div class="g" style="height:280px"><canvas id="g-mv-fc"></canvas></div><div id="mv-zones"></div><p class="note">FC médiane par tranche de 10 W, après les 10 premières minutes. Physiologie : FC à 65 % de ta PC en % de ta réserve cardiaque (Karvonen).</p></div>
         </div>
         <div class="carte"><div class="carte-titre"><h3>Endurance et résilience</h3></div><div id="mv-endu"></div></div>
+        <div class="carte"><div class="carte-titre"><h3>Résistance à la fatigue</h3></div><div id="mv-fatigue"></div><p class="note">Meilleure puissance de l'année sur 5 et 20 min, à frais et après 1 500 ou 2 500 kJ déjà dépensés dans la même sortie (≈ 1 h 45 et 3 h à ton rythme d'endurance). Le % compare au meilleur à frais : c'est ce qui compte en fin de XTERRA.</p></div>
         <div class="carte"><div class="carte-titre"><h3>Dernières sorties</h3></div><div class="defile" id="mv-seances"></div><p class="note">NP : puissance normalisée. IF et TSS calculés sur ta PC. Découplage : rapport watts/FC entre les deux moitiés (négatif : le cœur dérive ; sous −5 %, l'endurance de base est à travailler).</p></div>
       </section>
 
@@ -3108,6 +3112,8 @@ function rendreMatrice() {
     ${kv(R.sorties_hors_du_lot?.length || 0, R.sorties_hors_du_lot?.length ? "sorties plus longues de 10 % que la plus longue des 30 jours d'avant : " + R.sorties_hors_du_lot.map((x) => `${esc(x.date)} (${nf(x.km, 1)} km)`).join(", ") : "sortie nettement plus longue que d'habitude sur 4 semaines")}
   </div>`;
 
+  rendreFatigue("#mx-fatigue", D.resistance_fatigue, { 0: "À frais", 3600: "Après 1 h", 5400: "Après 1 h 30" }, (v) => `${mmss(3600 / v)}/km`);
+
   // Dernières sorties : indicateurs par séance
   const L = m.dernieres_seances || [], pct = (x) => x == null ? "–" : `${x > 0 ? "+" : ""}${nf(x, 1)} %`;
   $("#mx-seances").innerHTML = !L.length ? `<p class="muted petit">Aucune sortie enregistrée.</p>` : `<table class="mx-table">
@@ -3160,16 +3166,41 @@ function rendrePacing() {
   if (!f.dataset.pret) {
     f.dataset.pret = "1";
     f.innerHTML = `<form id="f-pc" class="calc pc-form">
-      <label style="grid-column:1/-1">Trace GPX<input type="file" name="gpx" accept=".gpx,application/gpx+xml,application/xml" required></label>
+      <label style="grid-column:1/-1">Type de course<select class="sel" name="type"><option value="course">Course à pied / trail</option><option value="xterra">XTERRA (natation, VTT, trail)</option></select></label>
+      <label style="grid-column:1/-1" class="pc-x">Trace GPX du VTT<input type="file" name="gpxv" accept=".gpx,application/gpx+xml,application/xml"></label>
+      <label style="grid-column:1/-1"><span id="pc-lab-gpx">Trace GPX</span><input type="file" name="gpx" accept=".gpx,application/gpx+xml,application/xml" required></label>
       <label>Nom<input name="nom" placeholder="Trail des Pyrénées"></label>
       <label>Date<input name="date" type="date" required></label>
       <label>Heure de départ<input name="heure" type="time" value="08:00"></label>
       <label>Objectif (h:mm:ss)<input name="objectif" placeholder="vide = prédiction"></label>
       <label>Arrêt par ravito (s)<input name="pause" inputmode="numeric" placeholder="auto"></label>
-      <label style="grid-column:1/-1">Ravitos : un par ligne, « km nom » (ceux du GPX sont repris)<textarea name="ravitos" rows="4" placeholder="12.5 Col du Tourmalet&#10;24 Barèges"></textarea></label>
+      <label style="grid-column:1/-1"><span id="pc-lab-rav">Ravitos</span> : un par ligne, « km nom » (ceux du GPX sont repris)<textarea name="ravitos" rows="4" placeholder="12.5 Col du Tourmalet&#10;24 Barèges"></textarea></label>
+      <label style="grid-column:1/-1" class="pc-x">Ravitos VTT : un par ligne, « km nom »<textarea name="ravitosv" rows="3" placeholder="15 Ravito VTT"></textarea></label>
+      <label class="pc-x">Natation (m)<input name="nage" inputmode="numeric" value="1500"></label>
+      <label class="pc-x">CSS (min/100 m)<input name="css" value="${mmss(S.prof?.css_s_100m || 95)}"></label>
+      <label class="pc-x">T1 / T2 (s)<input name="trans" value="180 / 90"></label>
+      <label class="pc-x">Terrain VTT<select class="sel" name="terrain"><option value="roulant">Roulant</option><option value="mixte" selected>Mixte</option><option value="technique">Technique</option></select></label>
+      <label class="pc-x">Puissance VTT (W)<input name="watts" inputmode="numeric" placeholder="auto (PC et durée)"></label>
+      <label class="pc-x">Fatigue du trail (%)<input name="fatigue" inputmode="numeric" placeholder="auto (matrice)"></label>
       <div class="seuils-btns" style="grid-column:1/-1"><button class="btn btn-noir-simple" type="submit">Calculer le plan</button><span class="muted petit" id="pc-etat"></span></div>
     </form>`;
     const F = $("#f-pc");
+    const typeX = () => F.type.value === "xterra";
+    const majType = () => {
+      $$("#f-pc .pc-x").forEach((x) => (x.hidden = !typeX()));
+      $("#pc-lab-gpx").textContent = typeX() ? "Trace GPX du trail" : "Trace GPX";
+      $("#pc-lab-rav").textContent = typeX() ? "Ravitos du trail" : "Ravitos";
+      F.objectif.closest("label").hidden = typeX();
+    };
+    F.type.addEventListener("change", majType); majType();
+    F.gpxv.addEventListener("change", async () => {
+      try {
+        PC.gpxv = lireGpxPacing(await F.gpxv.files[0].text());
+        if (!F.nom.value) F.nom.value = PC.gpxv.nom;
+        if (!F.ravitosv.value) F.ravitosv.value = PC.gpxv.ravitos.map((r) => `${r.km} ${r.nom}`).join("\n");
+        $("#pc-etat").textContent = `VTT : ${nf(PC.gpxv.km, 1)} km, ${PC.gpxv.ravitos.length} ravito(s) dans le GPX`;
+      } catch (e) { PC.gpxv = null; $("#pc-etat").textContent = "GPX VTT illisible : " + e.message; }
+    });
     F.gpx.addEventListener("change", async () => {
       try {
         PC.gpx = lireGpxPacing(await F.gpx.files[0].text());
@@ -3181,10 +3212,18 @@ function rendrePacing() {
     F.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!PC.gpx) { $("#pc-etat").textContent = "Choisis d'abord un fichier GPX lisible."; return; }
-      const ravitos = F.ravitos.value.split("\n").map((l) => l.trim().match(/^([\d.,]+)\s*(.*)$/)).filter(Boolean).map((m) => ({ km: Number(m[1].replace(",", ".")), nom: m[2] }));
+      const lireRav = (t) => t.split("\n").map((l) => l.trim().match(/^([\d.,]+)\s*(.*)$/)).filter(Boolean).map((m) => ({ km: Number(m[1].replace(",", ".")), nom: m[2] }));
+      const ravitos = lireRav(F.ravitos.value);
+      if (typeX() && !PC.gpxv) { $("#pc-etat").textContent = "Choisis aussi le GPX du VTT."; return; }
       $("#pc-etat").textContent = "Calcul en cours…";
       try {
-        const p = await pcApi({ action: "creer", nom: F.nom.value, date: F.date.value, heure: F.heure.value, points: PC.gpx.points, ravitos, objectif_s: lireHms(F.objectif.value), pause_ravito_s: F.pause.value === "" ? null : Number(F.pause.value) });
+        const [t1, t2] = F.trans.value.split("/").map((x) => Number(x.trim()));
+        const p = typeX() ? await pcApi({ action: "creer_xterra", nom: F.nom.value, date: F.date.value, heure: F.heure.value,
+          points_velo: PC.gpxv.points, ravitos_velo: lireRav(F.ravitosv.value), points_course: PC.gpx.points, ravitos_course: ravitos,
+          natation_m: Number(F.nage.value), css_s_100m: lireHms("0:" + F.css.value), t1_s: t1, t2_s: t2, terrain_velo: F.terrain.value,
+          puissance_velo_w: F.watts.value === "" ? null : Number(F.watts.value), fatigue_course: F.fatigue.value === "" ? null : Number(F.fatigue.value) / 100,
+          ftp_w: S.prof?.ftp, poids_kg: S.prof?.poids, pause_ravito_s: F.pause.value === "" ? null : Number(F.pause.value) })
+        : await pcApi({ action: "creer", nom: F.nom.value, date: F.date.value, heure: F.heure.value, points: PC.gpx.points, ravitos, objectif_s: lireHms(F.objectif.value), pause_ravito_s: F.pause.value === "" ? null : Number(F.pause.value) });
         PC.ouvert = p; PC.plans = null; $("#pc-etat").textContent = "Plan calculé."; rendrePacing();
       } catch (err) { $("#pc-etat").textContent = "Erreur : " + err.message; }
     });
@@ -3197,9 +3236,46 @@ function rendrePacing() {
   $$("#pc-liste [data-pc]").forEach((tr) => tr.onclick = async () => { try { PC.ouvert = await pcApi({ action: "lire", id: Number(tr.dataset.pc) }); rendrePacing(); $("#pc-plan").scrollIntoView({ behavior: "smooth" }); } catch (e) { alert(e.message); } });
   rendrePlanPacing();
 }
-function rendrePlanPacing() {
-  const el = $("#pc-plan"), o = PC.ouvert;
+const decaler = (depart, s) => `${String(depart).slice(0, 10)}T${heureDe(depart, s)}`;
+function rendreXterra(el, o) {
+  const X = o.plan, V = X.velo, kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const ETAPE_C = { Natation: C.ctl, T1: C.doux, VTT: C.orange, T2: C.doux, Trail: C.vert };
+  el.innerHTML = `
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>${esc(o.nom)} · ${esc(o.date_course)} à ${esc(String(o.depart).slice(11, 16))}</h3>
+      <div class="pc-actions"><button class="btn" id="pc-print">Imprimer / PDF</button><button class="btn" id="pc-suppr">Supprimer</button></div></div>
+      <div class="mx-kv">${kpi(hms(X.temps_total_s), `temps prévu · arrivée vers ${heureDe(o.depart, X.temps_total_s)}`)}${kpi(`${nf(X.distance_km, 1)} km`, `${nf(X.dplus_m)} m D+ au total`)}
+        ${kpi(`${X.totaux_nutrition.glucides_g} g`, "glucides (VTT et trail)")}${kpi(`${nf(X.totaux_nutrition.eau_ml / 1000, 1)} L`, `eau · ${nf(X.totaux_nutrition.sodium_mg)} mg de sodium`)}</div>
+      <div class="pc-frise">${X.etapes.map((e) => `<i style="flex:${e.duree_s};background:${ETAPE_C[e.etape]}" title="${e.etape} ${hms(e.duree_s)}"></i>`).join("")}</div>
+      <table class="mx-table"><tr><th>Étape</th><th>Distance</th><th>D+</th><th>Durée</th><th>Départ</th><th>Fin</th></tr>
+        ${X.etapes.map((e) => `<tr><td><b>${e.etape}</b></td><td>${e.distance_km != null ? nf(e.distance_km, 1) + " km" : ""}</td><td>${e.dplus_m != null ? nf(e.dplus_m) + " m" : ""}</td><td>${hms(e.duree_s)}</td><td>${heureDe(o.depart, e.debut_s)}</td><td>${heureDe(o.depart, e.debut_s + e.duree_s)}</td></tr>`).join("")}</table>
+      <p class="muted petit">Natation à ${mmss(X.natation.allure_s_100m)}/100 m (CSS ${mmss(X.natation.css_s_100m)} + eau libre). VTT à <b>${V.puissance_cible_w} W</b> sur le plat et en montée (${V.part_de_la_pc_pct} % de ta PC de ${V.pc_w} W, ${esc(o.options?.source_pc || "")}), terrain ${esc(V.terrain)}, ${V.travail_kj} kJ. Trail ralenti de ${nf((1 - X.course.fatigue_appliquee) * 100, 0)} % par la fatigue du vélo (${hms(X.course.temps_a_frais_s)} à frais). Météo : ${esc(o.options?.meteo || "—")}.</p>
+    </div>
+    <div class="carte" style="margin-top:22px"><div class="carte-titre"><h3>VTT · ${nf(V.km.length)} km à ${nf(V.vitesse_moyenne_kmh, 1)} km/h</h3></div>
+      <div class="g" style="height:260px"><canvas id="g-pcv"></canvas></div>
+      <div class="defile"><table class="mx-table"><tr><th>Tronçon</th><th>km</th><th>Durée</th><th>Heure</th><th>Glucides</th><th>Eau</th><th>Sodium</th></tr>
+        ${V.sections.map((x) => `<tr><td>${esc(x.de)} → <b>${esc(x.vers)}</b></td><td>${nf(x.km_de, 1)}–${nf(x.km_a, 1)}</td><td>${hms(x.duree_s)}</td><td>${heureDe(o.depart, x.heure_course_s)}</td><td>${x.glucides_g} g</td><td>${x.eau_ml} ml</td><td>${x.sodium_mg} mg</td></tr>`).join("")}</table></div>
+      <details style="margin-top:10px"><summary class="muted petit">Kilomètre par kilomètre</summary><div class="defile"><table class="mx-table"><tr><th>km</th><th>Pente</th><th>D+ / D−</th><th>Vitesse</th><th>Watts</th><th>Heure</th><th>°C</th></tr>
+        ${V.km.map((k) => `<tr><td>${k.km}</td><td>${nf(k.pente_pct, 1)} %</td><td>+${k.dplus_m} / −${k.dmoins_m}</td><td>${nf(k.vitesse_kmh, 1)} km/h</td><td>${k.puissance_w} W</td><td>${heureDe(o.depart, k.heure_course_s)}</td><td>${k.temperature_c == null ? "–" : nf(k.temperature_c)}</td></tr>`).join("")}</table></div></details>
+    </div>
+    <div id="pc-trail"></div>`;
+  graph("g-pcv", {
+    type: "line",
+    data: { datasets: [
+      { label: "Altitude", data: V.profil.map(([x, z]) => ({ x, y: z })), borderColor: C.doux, backgroundColor: "rgba(138,143,152,0.15)", fill: true, borderWidth: 1.5, pointRadius: 0, yAxisID: "y" },
+      { label: "Vitesse", data: V.km.map((k) => ({ x: k.km - 0.5, y: k.vitesse_kmh })), borderColor: C.orange, backgroundColor: C.orange, stepped: "middle", borderWidth: 2, pointRadius: 0, yAxisID: "y1" },
+    ] },
+    options: { scales: { x: { type: "linear", title: { display: true, text: "km" } }, y: { title: { display: true, text: "m" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "km/h" } } } },
+  });
+  // Trail : rendu du plan coureur, heures décalées au départ du trail
+  const trail = X.etapes[4];
+  rendrePlanPacing($("#pc-trail"), { ...o, nom: "Trail", depart: decaler(o.depart, trail.debut_s), plan: { ...X.course, objectif_s: null, prediction_s: X.course.temps_total_s } }, true);
+  // Les boutons du plan sont ceux de l'en-tête XTERRA : on masque ceux du trail et on relie la suppression au bon nom
+  $$("#pc-trail .carte-titre .pc-actions").forEach((x) => (x.hidden = true));
+  $("#pc-suppr").onclick = async () => { if (!confirm(`Supprimer le plan « ${o.nom} » ?`)) return; try { await pcApi({ action: "supprimer", id: o.id }); PC.ouvert = null; PC.plans = null; rendrePacing(); } catch (e) { alert(e.message); } };
+}
+function rendrePlanPacing(el = $("#pc-plan"), o = PC.ouvert, dansXterra = false) {
   if (!o) { el.innerHTML = ""; return; }
+  if (o.plan?.type === "xterra" && !dansXterra) return rendreXterra(el, o);
   const P = o.plan, D = o.debrief;
   const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   el.innerHTML = `
@@ -3248,6 +3324,13 @@ function rendrePlanPacing() {
   };
   $("#pc-print").onclick = () => window.print();
   $("#pc-suppr").onclick = async () => { if (!confirm(`Supprimer le plan « ${o.nom} » ?`)) return; try { await pcApi({ action: "supprimer", id: o.id }); PC.ouvert = null; PC.plans = null; rendrePacing(); } catch (e) { alert(e.message); } };
+}
+
+// Résistance à la fatigue (matrices course et vélo) : meilleurs 5 et 20 min à frais puis après chaque seuil
+function rendreFatigue(el, R, noms, fmt) {
+  const P = R?.par_seuil || {}, seuils = Object.keys(noms).filter((k) => P[k]);
+  $(el).innerHTML = !seuils.length ? `<p class="muted petit">Pas encore de sortie assez longue.</p>` : `<table class="mx-table"><tr><th></th><th>5 min</th><th>20 min</th></tr>
+    ${Object.keys(noms).map((k) => `<tr><td>${noms[k]}</td>${["300", "1200"].map((d) => { const c = P[k]?.[d]; return `<td>${c ? `<b>${fmt(c.valeur)}</b>${k !== "0" && c.pct_du_frais != null ? ` <small style="color:${c.pct_du_frais >= 95 ? C.vert : c.pct_du_frais >= 88 ? C.texte2 : C.rouge}">${nf(c.pct_du_frais, 0)} %</small>` : ""}` : "–"}</td>`; }).join("")}</tr>`).join("")}</table>`;
 }
 
 // ============================================================
@@ -3335,6 +3418,8 @@ function rendreMatriceVelo() {
     ${kv(`${nf(R.h_4_semaines, 1)} h`, `sur 4 semaines, pour ${nf(R.h_habituel_4_semaines, 1)} h d'habitude (${R.charge_vs_habitude_pct == null ? "–" : nf(R.charge_vs_habitude_pct, 0) + " %"})`)}
     ${kv(`${R.semaines_actives_sur_12}/12`, "semaines avec au moins une sortie")}
   </div>`;
+
+  rendreFatigue("#mv-fatigue", D.resistance_fatigue, { 0: "À frais", 1500: "Après 1 500 kJ", 2500: "Après 2 500 kJ" }, (w) => `${w} W${kg ? ` · ${nf(w / kg, 2)} W/kg` : ""}`);
 
   // Dernières sorties
   const L = m.dernieres_seances || [], v = (x, f) => (x == null ? "–" : f(x));
