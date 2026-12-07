@@ -54,6 +54,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carte-titre h3 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .sources { font: 500 10.5px var(--mono); letter-spacing: 0.08em; color: var(--doux); display: flex; gap: 12px; flex-wrap: wrap; }
 .sources i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: 1px; }
+.repas-barre { height: 8px; border-radius: 4px; background: var(--piste); overflow: hidden; margin-top: 6px; }
+.repas-barre.gros { height: 12px; margin-top: 0; }
+.repas-barre i { display: block; height: 100%; border-radius: inherit; transition: width .4s; }
+.repas-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.repas-detail { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; }
+.repas-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ligne); font-size: 0.95rem; }
+.repas-ligne:last-child { border-bottom: 0; }
+.repas-ligne small { display: block; margin-top: 2px; color: var(--doux); font: 400 11px var(--mono); }
+@media (max-width: 760px) { .repas-detail { grid-template-columns: 1fr; gap: 16px; } .repas-macros { gap: 10px; } }
 .c-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .badge { font: 600 11px var(--mono); letter-spacing: 0.06em; padding: 4px 9px; border-radius: 4px; }
 .grand { font: 600 64px/1 var(--sans); letter-spacing: -0.03em; margin: 22px 0 18px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -685,6 +694,7 @@ h2.sec { font-size: 1.2rem; letter-spacing: -0.02em; margin: 30px 2px 12px; font
   .sous-vue[data-sv="jour"] #c-ready { grid-column: 9 / 13; grid-row: 3 / 5; }
   .sous-vue[data-sv="jour"] #c-flag { grid-column: 1 / 5; grid-row: 4; }
   .sous-vue[data-sv="jour"] #c-balance { grid-column: 5 / 9; grid-row: 4; }
+  .sous-vue[data-sv="jour"] #c-repas { grid-column: 1 / -1; grid-row: 5; }
   .sous-vue[data-sv="jour"] > .grille2-large > .carte:first-child { grid-column: 1 / 8; }
   .sous-vue[data-sv="jour"] > .grille2-large > .carte:last-child { grid-column: 8 / 13; }
   .sous-vue[data-sv="jour"] #c-ready { background-image: linear-gradient(160deg, var(--halo), transparent 55%); }
@@ -897,6 +907,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
         <div class="carte" id="c-ready"></div>
         <div class="carte" id="c-flag"></div>
         <div class="carte" id="c-balance"></div>
+          <div class="carte" id="c-repas"></div>
         <div class="carte"><div class="carte-titre"><h3>Zones du jour</h3><div class="seg seg-mini seg-zones"><button data-zones="5">5 z</button><button data-zones="3">3 z</button></div></div><div id="c-zones"></div></div>
         <div class="carte"><div class="carte-titre"><h3>Météo</h3></div><div id="c-meteo"></div></div>
         <div class="carte"><div class="carte-titre"><h3>Séances récentes</h3></div><div class="journal" id="c-log"></div></div>
@@ -1373,7 +1384,8 @@ function signauxCharge(I) {
   const tsbP = I.ctl ? (I.tsb / I.ctl) * 100 : null;
   const sig = [];
   if (I.acwr != null && I.acwr > 1.3) sig.push({ t: "Ratio de charge élevé", w: clamp((I.acwr - 1.3) / 0.5, 0.1, 1) });
-  if (I.rampe != null && I.rampe > 5) sig.push({ t: "Rampe de CTL élevée", w: clamp((I.rampe - 5) / 5, 0.1, 1) });
+  const rMax = S.d?.garde_fous_perso?.rampe_ctl_autorisee ?? 5; // rampe autorisée selon le feu du jour
+  if (I.rampe != null && I.rampe > rMax) sig.push({ t: "Rampe de CTL élevée", w: clamp((I.rampe - rMax) / 5, 0.1, 1) });
   if (tsbP != null && tsbP < -30) sig.push({ t: "Fraîcheur très négative", w: clamp((-tsbP - 30) / 40, 0.1, 1) });
   if (r != null && r < 34) sig.push({ t: "Récupération basse", w: clamp((34 - r) / 34, 0.1, 1) });
   if (I.monotonie != null && I.monotonie > 2) sig.push({ t: "Monotonie élevée", w: clamp(I.monotonie - 2, 0.1, 1) });
@@ -1417,6 +1429,48 @@ function rendreEquilibre() {
     <div class="mono-lab sep">RÉPARTITION 7 J</div>
     <div class="split">${ordre.map((k) => `<i style="flex:${parSport[k]};background:${SPORTS[k].c}"></i>`).join("") || "<i style='flex:1;background:#eee'></i>"}</div>
     <div class="split-lab">${ordre.map((k) => `<span>${SPORTS[k].nom.toUpperCase()} ${Math.round((parSport[k] / tot) * 100)} %</span>`).join("")}</div>`;
+}
+
+// Repas du jour : cible kcal (poids + séances faites et prévues) face aux repas notés avec /repas sur Telegram
+function rendreRepas() {
+  const el = $("#c-repas"); if (!el) return;
+  if (!S.nutriAt || Date.now() - S.nutriAt > 60000) {
+    S.nutriAt = Date.now();
+    fetch(API + "?vue=nutrition", { headers: { "x-key": localStorage.getItem(CLE) || "" }, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((n) => { S.nutri = n; rendreRepas(); })
+      .catch((e) => { S.nutri = { erreur: String(e.message || e) }; rendreRepas(); });
+  }
+  const tete = (droite = "") => `<div class="c-tete"><span class="mono-lab">${ico("utensils")} REPAS DU JOUR</span>${droite}</div>`;
+  const n = S.nutri;
+  if (!n) { el.innerHTML = tete() + `<p class="muted petit">Chargement…</p>`; return; }
+  if (n.erreur || !n.apport) { el.innerHTML = tete() + `<p class="muted petit">Nutrition indisponible (${esc(n.erreur || "réponse vide")}) : déploie dashboard-data et lance repas.sql.</p>`; return; }
+  const b = n.besoin, a = n.apport;
+  const pct = (x, c) => (c ? clamp((x / c) * 100, 0, 100) : 0);
+  const reste = b ? Math.round(b.kcal - a.kcal) : null;
+  const coul = !b ? C.doux : a.kcal > b.kcal * 1.1 ? C.orange : a.kcal >= b.kcal * 0.9 ? C.vert : C.ctl;
+  const etatTxt = !b ? "PAS DE POIDS" : reste > 0 ? `RESTE ${nf(reste)} KCAL` : a.kcal > b.kcal * 1.1 ? `+${nf(-reste)} KCAL` : "CIBLE ATTEINTE";
+  const macro = (lab, k, c) => `<div><div class="c-tete"><span class="mono-lab">${lab}</span><span class="mono petit">${nf(a[k])}${b ? ` / ${nf(b[k])}` : ""} g</span></div>
+    <div class="repas-barre"><i style="width:${pct(a[k], b?.[k])}%;background:${c}"></i></div></div>`;
+  const heure = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  el.innerHTML = tete(`<span class="mono-lab" style="color:${coul}">● ${etatTxt}</span>`) + `
+    <div class="grand mono" style="color:${coul}">${nf(a.kcal)}<small> / ${b ? nf(b.kcal) : "–"} kcal mangées</small></div>
+    <div class="repas-barre gros"><i style="width:${pct(a.kcal, b?.kcal)}%;background:${coul}"></i></div>
+    <div class="repas-macros sep">${macro("Glucides", "glucides", C.ftp)}${macro("Protéines", "proteines", C.ctl)}${macro("Lipides", "lipides", C.seuil)}</div>
+    <div class="repas-detail sep">
+      <div>
+        <span class="mono-lab">DÉTAIL DES REPAS (${n.repas.length})</span>
+        ${n.repas.length ? n.repas.map((r) => `<div class="repas-ligne"><span>${esc(r.texte)}<small>${heure(r.cree_le)} · G ${nf(r.glucides)} · P ${nf(r.proteines)} · L ${nf(r.lipides)} g</small></span><b class="mono">${nf(r.kcal)}</b></div>`).join("")
+          : `<p class="muted petit">Rien de noté aujourd'hui. Sur Telegram : « /repas 150 g riz, 2 œufs, skyr ».</p>`}
+      </div>
+      <div>
+        <span class="mono-lab">CALCUL DE LA CIBLE</span>
+        ${b ? `<div class="repas-ligne"><span>Base<small>${nf(n.poids, 1)} kg × 33 kcal</small></span><b class="mono">${nf(n.base_kcal)}</b></div>` +
+          n.seances.map((s) => `<div class="repas-ligne"><span>${esc(s.nom)}<small>${s.fait ? (s.kcal ? `faite · ${nf(s.kcal)} kcal montre` : "faite · estimée") : "prévue · estimée"}${s.charge != null ? ` · charge ${nf(s.charge)}` : ""}</small></span><b class="mono">+${nf(s.kcal_besoin)}</b></div>`).join("") +
+          `<div class="repas-ligne"><span><b>Total</b></span><b class="mono">${nf(b.kcal)}</b></div>`
+          : `<p class="muted petit">Ajoute ton poids dans Intervals.icu pour calculer la cible.</p>`}
+      </div>
+    </div>`;
 }
 
 // Zones calculées depuis tes seuils (Intervals.icu)
@@ -2237,6 +2291,7 @@ function calculerBlocs(t, obj, courses, lieux) {
 // puis affûtage (70 % puis 40 % de la charge du pic pour 2 semaines).
 function courbeCharge(t, ctlNow, B, cible) {
   if (!B || !B.picFin) return [];
+  const rampeMax = S.d?.garde_fous_perso?.calibration?.rampe_max_perso ?? 4.5; // garde-fous personnels
   const add = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const lun = (iso) => add(iso, -((new Date(iso + "T12:00:00Z").getUTCDay() + 6) % 7));
   const fin = B.blocs.length ? B.blocs[B.blocs.length - 1].au : B.picFin;
@@ -2256,13 +2311,13 @@ function courbeCharge(t, ctlNow, B, cible) {
       else {
         type = vol.has(l) ? "volume" : "charge";
         const p = (1.4 - 0.6 * (k++ / Math.max(1, nCharge - 1))) * (vol.has(l) ? 1.2 : 1);
-        ctl = prec + Math.min(4.5, pas * p); tss = tssPour(ctl, prec); dernier = tss;
+        ctl = prec + Math.min(rampeMax, pas * p); tss = tssPour(ctl, prec); dernier = tss;
       }
       out.push({ lundi: l, ctl, tss, type }); prec = ctl;
     }
     return { out, pic: prec, dernier };
   };
-  let bas = 0, haut = 4.5;
+  let bas = 0, haut = rampeMax;
   for (let it = 0; it < 40; it++) { const m = (bas + haut) / 2; (simuler(m).pic < picCtl ? (bas = m) : (haut = m)); }
   const { out, pic, dernier } = simuler(bas);
   let prec = pic;
@@ -2894,7 +2949,7 @@ async function charger() {
   }
 }
 
-const RENDUS = [rendreEntete, rendreKpis, rendreDecision, rendreReadiness, rendreDrapeau, rendreEquilibre, rendreZones, rendreJournal,
+const RENDUS = [rendreEntete, rendreKpis, rendreDecision, rendreReadiness, rendreDrapeau, rendreEquilibre, rendreRepas, rendreZones, rendreJournal,
   rendreGlissant, rendrePmc, rendreVolume, rendreAllure, rendreEfficacite, rendreRepartition, rendreZonesRep, rendrePuissance,
   rendreBienEtre, rendreDeuxHrv, rendrePoids, rendreCourse, rendreArc, rendrePlan,
   rendreRealisation, rendreCoach, rendreSeuils, rendrePredicteur, rendreNutrition, rendreCalculateur, rendreSaison, rendreLienTelegram, rendreMateriel, rendreBriquesRessenti, rendrePics, rendreZonesSemaine, rendreRepartSports, rendreTypesSeance, rendreStatsPeriode];
@@ -3914,7 +3969,7 @@ function scoresAthlete() {
   const recup = moy(S.scores.slice(-14).map((s) => s.recovery));
   const z = troisZones(actsEntre(D.add(t, -27), t)), facile = somme(z) ? z[0] / somme(z) : null;
   const I = indicateurs();
-  const ctrl = I.acwr != null ? clamp(1 - Math.abs(I.acwr - 1.05) / 0.6, 0, 1) * (I.rampe != null && I.rampe > 5 ? 0.7 : 1) : null;
+  const ctrl = I.acwr != null ? clamp(1 - Math.abs(I.acwr - 1.05) / 0.6, 0, 1) * (I.rampe != null && I.rampe > (S.d?.garde_fous_perso?.rampe_ctl_autorisee ?? 5) ? 0.7 : 1) : null;
   const velosEf = S.acts.filter((a) => fam(a.sport) === "Ride" && a.ef && D.diff(t, a.date) <= 56);
   const ef = pente(velosEf.map((a) => -D.diff(t, a.date)), velosEf.map((a) => a.ef));
   const efM = moy(velosEf.map((a) => a.ef));
