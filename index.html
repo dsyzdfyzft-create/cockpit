@@ -6004,9 +6004,12 @@ function rendreJournalHabitudes() {
   const aujourd = J.get(S.today);
   const lignes = HABITUDES.map((h) => {
     const jours = [...J.values()].filter((j) => j.repondu && D.diff(S.today, j.date) <= 90 && j.date < S.today);
-    const val = (d) => { // écart de HRV Luna au réveil face à la moyenne des 7 jours précédents
-      const v = S.luna.get(D.add(d, 1)); if (v == null) return null;
-      const base = moy(valeursEntre(S.luna, D.add(d, -6), d)); return base ? ((v - base) / base) * 100 : null;
+    const val = (d) => { // écart de HRV au réveil face aux 7 jours précédents ; Coros en secours si Luna manque (chaque source face à sa propre base)
+      for (const src of [S.luna, S.coros]) {
+        const v = src.get(D.add(d, 1)); if (v == null) continue;
+        const base = moy(valeursEntre(src, D.add(d, -6), d)); if (base) return ((v - base) / base) * 100;
+      }
+      return null;
     };
     const oui = jours.filter((j) => (j.tags || []).includes(h.k)).map((j) => val(j.date)).filter((x) => x != null);
     const non = jours.filter((j) => !(j.tags || []).includes(h.k)).map((j) => val(j.date)).filter((x) => x != null);
@@ -6020,7 +6023,7 @@ function rendreJournalHabitudes() {
     ${prets.length ? `<div class="xt-effets">${prets.map((l) => `<div class="xt-eff"><span>${l.h.i} ${l.h.t}</span><div class="xt-eff-b"><i style="${l.effet < 0 ? `right:50%;width:${(Math.abs(l.effet) / max) * 50}%;background:${C.rouge}` : `left:50%;width:${(l.effet / max) * 50}%;background:${C.vert}`}"></i></div><b class="mono ${l.effet < 0 ? "xt-att" : "xt-ok"}">${l.effet >= 0 ? "+" : ""}${nf(l.effet, 1)} %</b><small class="muted">${l.oui.length} oui · ${l.non.length} non</small></div>`).join("")}</div>`
       : `<p class="muted" style="margin-top:12px">Pas encore assez de soirées notées : il faut au moins 5 « oui » et 5 « non » par habitude (sur 90 jours) pour mesurer son effet.</p>`}
     ${lignes.some((l) => !l.pret && (l.oui.length || l.non.length)) ? `<p class="muted petit">En attente : ${lignes.filter((l) => !l.pret && (l.oui.length || l.non.length)).map((l) => `${l.h.i} ${l.oui.length}/5 oui`).join(" · ")}</p>` : ""}
-    <p class="muted petit">Effet = écart moyen de ta HRV Luna au réveil (face à ta moyenne des 7 jours d'avant) les lendemains de « oui » comparés aux lendemains de « non ». C'est une association, pas une preuve : les examens, la charge et le reste jouent aussi. Les boutons arrivent aussi le soir sur Telegram, ou avec /journal.</p>`;
+    <p class="muted petit">Effet = écart moyen de ta HRV Luna au réveil (Coros si Luna manque), face à ta moyenne des 7 jours d'avant, les lendemains de « oui » comparés aux lendemains de « non ». C'est une association, pas une preuve : les examens, la charge et le reste jouent aussi. Les boutons arrivent aussi le soir sur Telegram, ou avec /journal.</p>`;
   const envoyerJ = async (tags, repondu) => {
     const j = { date: S.today, tags, repondu };
     S.d.journal = [...(S.d.journal || []).filter((x) => x.date !== S.today), j];
