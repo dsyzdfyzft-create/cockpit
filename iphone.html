@@ -2206,7 +2206,7 @@ function rendreDeuxHrv() {
   }
   const sL = sens(L), sK = sens(K);
   let verdict = "";
-  if (sL != null && sK != null) verdict = sL === sK ? `Les deux capteurs vont dans le même sens : ${txtSens[sL]}.` : `Les deux capteurs divergent. Fie-toi plutôt à la Luna, portée chaque nuit et calibrée sur ta récupération.`;
+  if (sL != null && sK != null) verdict = sL === sK ? `Les deux capteurs vont dans le même sens : ${txtSens[sL]}.` : `Les deux capteurs divergent. Le feu des garde-fous suit la Coros.`;
   else if (sL != null) verdict = `Luna : ${txtSens[sL]}. La comparaison avec la Coros arrivera quand elle aura 7 nuits de base.`;
   el.innerHTML = `
     <p class="muted petit">Chaque capteur est comparé à sa propre base, car leurs algorithmes diffèrent : on ne mélange jamais les deux valeurs.</p>
@@ -4406,7 +4406,7 @@ function rendreSignaux() {
   const I = indicateurs(), t = S.today, r = S.d.aujourdhui?.recovery;
   const vol = (d0, d1) => somme(actsEntre(d0, d1).map((a) => a.duree_s || 0));
   const dVol = vol(D.add(t, -13), D.add(t, -7)) ? (vol(D.add(t, -6), t) / vol(D.add(t, -13), D.add(t, -7)) - 1) * 100 : null;
-  const L = analyseHrv(S.luna);
+  const K = S.d?.garde_fous_perso?.signaux?.hrv_coros?.valeur; // même signal que le feu
   const rhr7 = moy(valeursEntre(S.rhr, D.add(t, -6), t)), rhr28 = moy(valeursEntre(S.rhr, D.add(t, -27), t));
   const z = troisZones(actsEntre(D.add(t, -27), t)), facile = somme(z) ? (z[0] / somme(z)) * 100 : null;
   const velosEf = S.acts.filter((a) => fam(a.sport) === "Ride" && a.ef && D.diff(t, a.date) <= 56);
@@ -4424,7 +4424,7 @@ function rendreSignaux() {
     ["Strain", nf(I.strainFoster), niveauSig(I.strainFoster < 3000, I.strainFoster < 6000)],
     ["Volume sem./sem.", dVol != null ? (dVol > 0 ? "+" : "") + nf(dVol) + " %" : "–", niveauSig(Math.abs(dVol ?? 0) <= 10, (dVol ?? 0) <= 30)],
     ["Récupération", r != null ? r + " %" : "–", niveauSig(r >= 67, r >= 34)],
-    ["HRV Luna 7 j", L?.m7 ? nf(L.m7) + " ms" : "–", niveauSig((L?.z ?? 0) >= -0.5, (L?.z ?? 0) >= -1)],
+    ["HRV Coros 7 j (feu)", K?.moyenne_7j ? nf(K.moyenne_7j) + " ms" : "–", niveauSig((K?.ecart_sigma ?? 0) >= -0.5 && !K?.derniere_nuit_basse, (K?.ecart_sigma ?? 0) >= -1)],
     ["FC repos 7 j / 28 j", rhr7 && rhr28 ? (rhr7 - rhr28 > 0 ? "+" : "") + nf(rhr7 - rhr28, 1) + " bpm" : "–", niveauSig((rhr7 - rhr28 || 0) <= 1, (rhr7 - rhr28 || 0) <= 3)],
     ["Dette de sommeil", I.dette != null ? dureeFmt(I.dette * 60) : "–", niveauSig((I.dette ?? 0) < 60, (I.dette ?? 0) < 180)],
     ["Facile (Z1) 28 j", facile != null ? nf(facile) + " %" : "–", niveauSig(facile >= 75, facile >= 60)],
@@ -5724,7 +5724,23 @@ const TYPES_TEST = [
   { k: "css", nom: "CSS natation", re: /\bcss\b|400\s*\/\s*200|test\s*nat/i, sport: "Swim", tous: 8 },
 ];
 // Résultat d'un test : texte long, texte court et valeur pour la progression (VMA km/h, W, s/100 m)
+// Tests d'un type : séances reconnues par leur nom + tests saisis avec enregistrer_test (date = lundi de la semaine).
+// Une saisie remplace la séance reconnue de la même semaine : sa valeur est celle que tu as validée.
+function testsDe(T) {
+  const a = { cp: "test_cp12_w", cooper: "test_demi_cooper_m", css: "test_css_s_100m" }[T.k];
+  const saisis = (S.d?.garde_fous_perso?.tests_saisis || []).filter((r) => r[a] != null || (T.k === "cp" && r.test_cp3_w != null)).map((r) => ({ date: r.semaine, saisi: r }));
+  const faits = S.acts.filter((x) => T.re.test(`${x.nom} ${x.description || ""}`) && fam(x.sport) === T.sport && !saisis.some((s) => s.date === D.lundi(x.date)));
+  return [...faits, ...saisis];
+}
 function resTest(T, a) {
+  if (a.saisi) {
+    const r = a.saisi;
+    if (T.k === "cooper") { const v = r.test_demi_cooper_m / 100; return { txt: `${nf(r.test_demi_cooper_m)} m → VMA ${nf(v, 1)} km/h (saisi)`, court: `VMA ${nf(v, 1)}`, v }; }
+    if (T.k === "css") { const v = +r.test_css_s_100m; return { txt: `${mmss(v)}/100 m (saisi, seuil réglé ${mmss(S.prof.css_s_100m)})`, court: `${mmss(v)}/100 m`, v }; }
+    const p3 = r.test_cp3_w, p12 = r.test_cp12_w;
+    const cp = p3 != null && p12 != null ? Math.round((720 * p12 - 180 * p3) / 540) : null; // CP à 2 points : travail = CP·t + W'
+    return { txt: [p3 != null ? `CP3 ${p3} W` : null, p12 != null ? `CP12 ${p12} W` : null, cp ? `CP ${cp} W` : null].filter(Boolean).join(" · ") + " (saisi)", court: `${cp ?? p12 ?? p3} W`, v: cp };
+  }
   if (T.k === "cooper" && a.distance_m) { const v = a.distance_m / 100; return { txt: `${nf(a.distance_m)} m → VMA ${nf(v, 1)} km/h`, court: `VMA ${nf(v, 1)}`, v }; }
   if (T.k === "cp") { const v = a.eftp || a.np || null; return { txt: [a.np ? `NP ${a.np} W` : null, a.eftp ? `eFTP ${a.eftp} W` : null].filter(Boolean).join(" · ") || "–", court: v ? `${v} W` : "–", v }; }
   if (T.k === "css" && a.vitesse_ms) { const v = 100 / a.vitesse_ms; return { txt: `${mmss(v)}/100 m de moyenne (seuil réglé ${mmss(S.prof.css_s_100m)})`, court: `${mmss(v)}/100 m`, v }; }
@@ -5735,7 +5751,7 @@ function rendreTests() {
   const t = S.today;
   let legeres = []; try { legeres = blocsSaison().legeres || []; } catch (e) {}
   const lignes = TYPES_TEST.map((T) => {
-    const faits = S.acts.filter((a) => T.re.test(`${a.nom} ${a.description || ""}`) && fam(a.sport) === T.sport).sort((a, b) => b.date.localeCompare(a.date));
+    const faits = testsDe(T).sort((a, b) => b.date.localeCompare(a.date));
     const dernier = faits[0];
     const prevu = S.evts.filter((e) => e.date >= t && T.re.test(`${e.nom} ${e.description || ""}`)).sort((a, b) => a.date.localeCompare(b.date))[0];
     const res = dernier ? resTest(T, dernier).txt : "–";
@@ -5748,7 +5764,7 @@ function rendreTests() {
   }).join("");
   // Historique façon Nolio : tous les tests reconnus, avec l'écart au précédent
   const histo = TYPES_TEST.map((T) => {
-    const L = S.acts.filter((a) => T.re.test(`${a.nom} ${a.description || ""}`) && fam(a.sport) === T.sport).sort((a, b) => a.date.localeCompare(b.date)).map((a) => ({ a, ...resTest(T, a) }));
+    const L = testsDe(T).sort((a, b) => a.date.localeCompare(b.date)).map((a) => ({ a, ...resTest(T, a) }));
     if (!L.length) return "";
     return `<div class="histo-test"><b>${T.nom}</b> ${L.map((x, i) => {
       const p = L[i - 1], d = p?.v && x.v ? ((x.v - p.v) / p.v) * 100 * (T.k === "css" ? -1 : 1) : null;
@@ -5759,7 +5775,7 @@ function rendreTests() {
   el.innerHTML = `<div class="cmp-tab"><table class="tab"><thead><tr><th>Test</th><th>Dernier</th><th>Résultat</th><th>Prochain</th></tr></thead><tbody>${lignes}</tbody></table></div>
     ${histo ? `<div class="mono-lab" style="margin-top:12px">HISTORIQUE DES TESTS</div>${histo}` : ""}
     ${eftps.length >= 3 ? `<div class="g" style="height:${MOBILE ? 150 : 160}px;margin-top:12px"><canvas id="g-eftp"></canvas></div>` : ""}
-    <p class="muted petit">Un test est reconnu par le nom de la séance (« test CP », « 3/12 », « 5/15 », « demi-Cooper », « CSS », « 400/200 »). Rythme conseillé : toutes les 6 à 8 semaines, en semaine légère. Courbe : eFTP estimée par Intervals sur chaque sortie, face à ta FTP réglée (${S.prof.ftp} W).</p>`;
+    <p class="muted petit">Un test est reconnu par le nom de la séance (« test CP », « 3/12 », « 5/15 », « demi-Cooper », « CSS », « 400/200 ») ou saisi avec enregistrer_test (date = lundi de la semaine). Rythme conseillé : toutes les 6 à 8 semaines, en semaine légère. Courbe : eFTP estimée par Intervals sur chaque sortie, face à ta FTP réglée (${S.prof.ftp} W).</p>`;
   if (eftps.length >= 3) graph("g-eftp", { type: "line",
     data: { labels: eftps.map((a) => D.court(a.date)), datasets: [
       { label: "eFTP", data: eftps.map((a) => a.eftp), borderColor: C.ftp, backgroundColor: C.ftp, pointRadius: 2.5, tension: 0.3, borderWidth: 2 },
