@@ -1053,6 +1053,7 @@ table.pics td[data-voir]:hover { background: var(--ligne); }
 
       <section class="sous-vue" data-sv="objectif" hidden>
         <div class="course" id="c-race"></div>
+        <div class="carte" id="c-vise" hidden></div>
         <div class="carte">
           <div class="carte-titre"><h3>Arc d'entraînement</h3><span class="muted petit" id="arc-mode"></span></div>
           <div class="arc-stats" id="arc-stats"></div>
@@ -2469,6 +2470,7 @@ function rendreCourse() {
       <label>Distance<input name="distance" list="distances" maxlength="30" value="${esc(o.distance || "")}" placeholder="M, 10 km, 70.3…"></label>
       <label>CTL visée<select name="ctl_mode"><option value="auto" ${o.ctl_mode !== "manuel" ? "selected" : ""}>Automatique</option><option value="manuel" ${o.ctl_mode === "manuel" ? "selected" : ""}>Manuelle</option></select></label>
       <label class="si-manuel">CTL visée le jour J<input name="ctl_cible" type="number" min="20" max="150" value="${o.ctl_cible ?? ""}"></label>
+      <label>Temps visé (h:mm:ss)<input name="temps_vise" maxlength="8" value="${o.temps_vise_s ? versHms(o.temps_vise_s) : ""}" placeholder="vide = aucun"></label>
       <p class="r-aide" id="obj-aide"></p>
       <div class="r-btns"><button class="btn btn-lime" type="submit">Enregistrer</button><button class="btn btn-sombre" type="button" id="b-obj-annuler">Annuler</button></div>
       <p class="r-msg" id="obj-msg"></p>
@@ -2520,7 +2522,9 @@ function rendreCourse() {
   f.onsubmit = async (e) => {
     e.preventDefault();
     const msg = $("#obj-msg", el);
-    const objectif = Object.fromEntries(new FormData(f).entries());
+    const { temps_vise, ...objectif } = Object.fromEntries(new FormData(f).entries());
+    if (temps_vise.trim() && !/^\d{1,2}:[0-5]\d:[0-5]\d$/.test(temps_vise.trim())) { msg.textContent = "Temps visé : écris-le en h:mm:ss, par exemple 3:30:00."; return; }
+    objectif.temps_vise_s = lireHms(temps_vise);
     msg.textContent = "Enregistrement…";
     try {
       const rep = await envoyer({ objectif });
@@ -3844,6 +3848,32 @@ function predire(F, G = {}) {
 }
 const hms = (s) => { if (s == null) return "–"; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}h${String(m).padStart(2, "0")}'${String(x).padStart(2, "0")}` : `${m}'${String(x).padStart(2, "0")}`; };
 
+const versHms = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; // relisible par lireHms
+// Temps visé (course A) face au prédicteur. L'écart est réparti au prorata du temps de chaque discipline.
+function partsVisees(P, vise) {
+  const k = (vise - P.trans) / (P.total - P.trans);
+  return ["nage", "cap1", "velo", "cap"].filter((l) => P[l]).map((l) => ({ l, km: P[l].km, t: P[l].t, vise: P[l].t * k }));
+}
+function rendreVise() {
+  const el = $("#c-vise"); if (!el) return;
+  const vise = S.obj?.temps_vise_s, course = { id: "A", ...S.obj }, F = formatCourse(course), P = vise && S.obj?.date ? predire(F, gpxDe(course)) : null;
+  el.hidden = !P?.total; if (el.hidden) return;
+  if (vise <= P.trans) { el.innerHTML = xtVerdict("Le temps visé est plus court que les transitions : corrige-le.", "att"); return; }
+  const ecart = Math.round(P.total) - vise, res = simulerCourse(P).res, pct = Math.round((res.filter((t) => t <= vise).length / res.length) * 100);
+  const nom = { nage: "Natation", cap1: "Course 1", velo: F.vtt ? "VTT" : "Vélo", cap: F.trail ? "Trail" : "Course" };
+  const rythme = (l, km, t) => (l === "velo" ? `${nf(km / (t / 3600), 1)} km/h` : l === "nage" ? `${mmss(t / km / 10)}/100 m` : `${mmss(t / km)}/km`);
+  const signe = (s) => (Math.round(s) > 0 ? "−" : Math.round(s) < 0 ? "+" : "") + hms(Math.abs(s));
+  el.innerHTML = `<div class="carte-titre"><h3>Temps visé et temps prédit</h3></div>
+    <div class="xt-duo"><div><span class="mono-lab">VISÉ</span><b>${hms(vise)}</b></div><div><span class="mono-lab">PRÉDIT</span><b>${hms(P.total)}</b><small>seuils actuels</small></div>
+      <div><span class="mono-lab">${ecart > 0 ? "À GAGNER" : "MARGE"}</span><b class="${ecart > 0 ? "xt-att" : "xt-ok"}">${hms(Math.abs(ecart))}</b></div></div>
+    <div class="defile"><table class="tab"><thead><tr><th>Discipline</th><th>Prédit</th><th>Visé</th><th>Écart</th></tr></thead><tbody>
+      ${partsVisees(P, vise).map((x) => `<tr><td><b>${nom[x.l]}</b></td><td class="mono">${hms(x.t)}<br><span class="muted petit">${rythme(x.l, x.km, x.t)}</span></td><td class="mono">${hms(x.vise)}<br><span class="muted petit">${rythme(x.l, x.km, x.vise)}</span></td><td class="mono">${signe(x.t - x.vise)}</td></tr>`).join("")}
+      ${P.trans ? `<tr><td class="muted">Transitions</td><td class="mono">${hms(P.trans)}</td><td class="mono">${hms(P.trans)}</td><td></td></tr>` : ""}
+    </tbody></table></div>
+    ${xtVerdict(`Avec tes seuils actuels, <b>${pct} %</b> des 3 000 courses simulées passent sous ton temps visé.`, ecart > 0 ? "att" : "ok")}
+    <p class="muted petit">L'écart est réparti au prorata du temps de chaque discipline : un repère, pas une consigne. Les distances et les GPX viennent du prédicteur.</p>`;
+}
+
 const NOMS_LEG = { nage: "Natation", cap1: "Course 1", velo: "Vélo", cap: "Course à pied" };
 function rendrePredicteur() {
   const el = $("#c-pred"); if (!el) return;
@@ -3942,6 +3972,7 @@ function rendrePredicteur() {
   $$("[data-gpx-retirer]", el).forEach((b) => b.onclick = () => { const n = { ...G }; delete n[b.dataset.gpxRetirer]; sauverG(n); rendrePredicteur(); rendreNutrition(); });
 
   if (typeof rendreModeleCourse === "function") rendreModeleCourse();
+  rendreVise();
   for (const k of Object.keys(P.portions)) {
     const g = G[k], pas = Math.max(1, Math.floor(g.pts.length / 400)), pts = g.pts.filter((_, i) => i % pas === 0), c = SPORTS[k === "velo" ? "Ride" : "Run"].c;
     graph("g-gpx-" + k, { type: "line", data: { labels: pts.map((q) => nf(q[0] / 1000, 1)), datasets: [{ label: "Altitude (m)", data: pts.map((q) => q[1]), borderColor: c, backgroundColor: c + "33", fill: "origin", pointRadius: 0, borderWidth: 1.6, tension: 0.2 }] },
